@@ -24,22 +24,30 @@ WealthPilot runs on your own computer as a small web app: a Python server (FastA
 
 ```bash
 cd wealthpilot
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt -c constraints-ci.txt
 ```
 
-### 2. Install the price history (once, needs internet)
+Use Python **3.12** for the documented build. The constraints file pins the
+runtime and verification dependency closure.
 
-Plans are built from a versioned snapshot of daily adjusted closing prices from Yahoo Finance, so every run of the exercise uses the same evidence and the app itself never goes online.
+### 2. Select a versioned price snapshot
+
+For a standalone course demonstration, generate the seeded synthetic fixture:
 
 ```bash
-pip install -r requirements-data.txt
-python scripts/fetch_price_snapshot.py          # 5 years ending today, every instrument in config/rules.json
-git add data/prices && git commit -m "Add price snapshot"
+python scripts/seed_demo_prices.py
+export WEALTHPILOT_SNAPSHOT_DIRECTORY="$PWD/data/demo-prices"
 ```
 
-Until a snapshot is installed, the app runs but withholds every plan and says why (SR-10).
+The fixture represents simulated prices, with the same input interface as the
+historical feed. It works offline and leaves the checked-in price snapshot
+untouched. For a historical-data reproduction, use the existing
+`yahoo-2026-11-04` snapshot only where its use is authorized. The app reads its
+manifest and verifies the checksum. Do not refresh prices as part of the
+standard setup. Authorized local data refresh is a separate operation
+documented in [environment.md](docs/environment.md).
 
 ### 3. Run it
 
@@ -53,14 +61,14 @@ In the browser, a learner goes through the four steps of UC.1: About you, Your a
 
 ### 4. Optional: explanations from a local language model (LM Studio)
 
-By default the plan explanation comes from the approved template. To let a model loaded in LM Studio word it instead, start LM Studio's local server and name the model:
+By default the plan explanation comes from the approved template. To let a model loaded in LM Studio word it instead, start LM Studio's local server and name the model. The integration candidate is **Meta Llama 3.2 3B Instruct, GGUF Q4_K_M**. Record the exact ID shown in LM Studio and run the full browser exercise in [the integration demonstration](docs/integration-demonstration.md):
 
 ```bash
 export WEALTHPILOT_LLM_MODEL="<model identifier shown in LM Studio>"
 python app.py --serve
 ```
 
-The model's answer is used only if it passes the implemented checks of the SPEC.md Model Response Contract. Otherwise the template is used and the plan says why. `WEALTHPILOT_LLM_BASE_URL` (default `http://localhost:1234/v1`) must use `localhost`, `127.0.0.1`, or `::1`. Model redirects are rejected. `WEALTHPILOT_LLM_TIMEOUT` sets the timeout in seconds (default 30).
+The model can choose and prioritize approved plan text. The application verifies the full output against the deterministic plan before presentation. Otherwise the template is used and the plan says why. `WEALTHPILOT_LLM_BASE_URL` (default `http://localhost:1234/v1`) must use `localhost`, `127.0.0.1`, or `::1`. Model redirects are rejected. `WEALTHPILOT_LLM_TIMEOUT` sets the timeout in seconds (default 30).
 
 ### Tests
 

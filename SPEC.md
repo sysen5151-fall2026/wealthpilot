@@ -150,7 +150,7 @@ This contract governs the language-model explanation layer. The language model e
 - Brokerage credentials, real orders, real fund transfers, and live-account execution are out of scope.
 
 ### Current implementation status
-F.6.1 (`investment_plan_management/explanation_engine.py`) always builds the deterministic template from the approved planning result. When `WEALTHPILOT_LLM_MODEL` names a model served by LM Studio (`investment_plan_management/language_model.py`), the model is given the input below and asked for the output schema; its response is used only if every field is present, `material_risks` is non-empty, `data_limitations` repeats the upstream limitations exactly, `scope_notice` is the approved notice, no prohibited phrase appears, and every number it states appears in the supplied facts. Otherwise the template is used and the explanation records why. The model itself has not been selected; until it is, the template path runs.
+F.6.1 builds the deterministic explanation and sends its approved text with the authoritative facts to a configured loopback model. The model chooses an approved summary and can reorder the complete approved rationale and risk sentences to emphasize what matters for that plan. Exact validation preserves every required sentence, data limitation, and scope notice. Unexpected fields, altered text, duplicated or dropped sentences, transport failures and malformed JSON all use the deterministic explanation. The pilot still starts in template mode unless a local model is explicitly enabled.
 
 ### Input schema
 
@@ -175,6 +175,8 @@ F.6.1 (`investment_plan_management/explanation_engine.py`) always builds the det
   "data_limitations": ["string"]
 }
 ```
+
+The request also includes `approved_output`. Its five keys match the output below, with a list of approved alternatives for `summary`.
 
 ### Required output schema
 

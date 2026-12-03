@@ -1,0 +1,632 @@
+{
+  "environment": "Darwin arm64 Python 3.12.14",
+  "transport": "FastAPI TestClient ASGI; no browser, no listening application socket",
+  "model": "Controlled test double",
+  "nominal_plan_median_ms": 31.066,
+  "cases": [
+    {
+      "case": "approved",
+      "plan_ms": 35.408,
+      "save_ms": 7.356,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 32.316,
+      "save_ms": 4.58,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.731,
+      "save_ms": 4.204,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 33.917,
+      "save_ms": 4.256,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.616,
+      "save_ms": 5.154,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.894,
+      "save_ms": 3.949,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.402,
+      "save_ms": 4.126,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.973,
+      "save_ms": 4.501,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 32.102,
+      "save_ms": 4.133,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.484,
+      "save_ms": 4.197,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.523,
+      "save_ms": 4.217,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.833,
+      "save_ms": 4.082,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.047,
+      "save_ms": 4.664,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.575,
+      "save_ms": 4.658,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.724,
+      "save_ms": 3.855,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.83,
+      "save_ms": 4.86,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 32.815,
+      "save_ms": 4.289,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.263,
+      "save_ms": 3.798,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 32.137,
+      "save_ms": 4.442,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.753,
+      "save_ms": 3.698,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.583,
+      "save_ms": 4.229,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.053,
+      "save_ms": 3.735,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 32.227,
+      "save_ms": 4.69,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.326,
+      "save_ms": 3.984,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.92,
+      "save_ms": 4.294,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 33.108,
+      "save_ms": 4.646,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.86,
+      "save_ms": 3.967,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 31.079,
+      "save_ms": 4.372,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.469,
+      "save_ms": 4.644,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "approved",
+      "plan_ms": 30.666,
+      "save_ms": 3.863,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model controlled-reply",
+      "explanation_note": ""
+    },
+    {
+      "case": "reversed-percentages",
+      "plan_ms": 30.51,
+      "save_ms": 4.482,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "word-form-weights",
+      "plan_ms": 30.875,
+      "save_ms": 4.491,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "fractional-weights",
+      "plan_ms": 31.044,
+      "save_ms": 4.44,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "ratio-weights",
+      "plan_ms": 31.837,
+      "save_ms": 4.036,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "shared-percent-unit",
+      "plan_ms": 31.396,
+      "save_ms": 4.267,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "wrong-risk",
+      "plan_ms": 32.243,
+      "save_ms": 3.705,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "unapproved-ticker",
+      "plan_ms": 30.281,
+      "save_ms": 4.085,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "trading-advice",
+      "plan_ms": 30.836,
+      "save_ms": 4.107,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model's response was rejected: its summary is outside the approved plan text."
+    },
+    {
+      "case": "unavailable",
+      "plan_ms": 30.754,
+      "save_ms": 4.514,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "template",
+      "explanation_note": "The language model was not used: controlled unavailability"
+    }
+  ]
+}

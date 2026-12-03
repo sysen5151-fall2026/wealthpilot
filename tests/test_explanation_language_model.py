@@ -24,15 +24,13 @@ from investment_plan_management.explanation_engine import contract_input
 
 
 def good_response(plan) -> dict:
+    template = explain_investment_plan(plan, explanation_rules=RULES)
     return {
-        "summary": "This practice plan puts 60% in US Stocks and 40% in Bonds for a Moderate investor.",
-        "allocation_rationale": [
-            "Your risk score of 55 places you in the Moderate category.",
-            "AAPL and MSFT each make up 30% of the plan, and BND makes up 40%.",
-        ],
-        "material_risks": ["Stock prices can fall sharply, so the plan can lose value."],
-        "data_limitations": list(plan.data_limitations),
-        "scope_notice": RULES.scope_notice,
+        "summary": template.summary,
+        "allocation_rationale": list(reversed(template.allocation_rationale)),
+        "material_risks": template.material_risks,
+        "data_limitations": template.data_limitations,
+        "scope_notice": template.scope_notice,
     }
 
 
@@ -57,6 +55,7 @@ def test_CS6_1_4_1_model_response_that_meets_the_contract_is_used():
 
     assert explanation.generated_by == "language model fake-model"
     assert explanation.summary == good_response(plan)["summary"]
+    assert explanation.allocation_rationale == good_response(plan)["allocation_rationale"]
     assert explanation.data_limitations == plan.data_limitations
     assert explanation.scope_notice == RULES.scope_notice
     _, facts, schema = model.calls[0]
@@ -88,6 +87,9 @@ def broken(field, value):
         broken("summary", "Your risk score is 80, so the plan puts 60% in US Stocks."),
         broken("summary", "This practice plan puts 40% in US Stocks and 60% in Bonds for a Moderate investor."),
         broken("summary", "This plan puts 100% in US Stocks."),
+        broken("summary", "This is a Conservative plan."),
+        broken("summary", "The portfolio contains TQQQ."),
+        broken("summary", "Buy AAPL and sell BND now."),
         broken("allocation_rationale", ["AAPL and MSFT each make up 40% of the plan, and BND makes up 30%."]),
         broken("allocation_rationale", ["Put $5,000 into AAPL."]),
         lambda plan: ["not", "an", "object"],
@@ -95,7 +97,7 @@ def broken(field, value):
     ids=[
         "missing-summary", "empty-summary", "no-risk", "rationale-not-list", "dropped-limitation",
         "wrong-scope-notice", "prohibited-phrase", "contradicts-score", "reversed-allocation",
-        "wrong-full-allocation", "wrong-security-weight", "invented-amount", "not-an-object",
+        "wrong-full-allocation", "wrong-risk-category", "out-of-plan-ticker", "trade-instruction", "wrong-security-weight", "invented-amount", "not-an-object",
     ],
 )
 def test_CS6_1_4_1_response_that_breaks_the_contract_falls_back_to_the_template(make_response):
@@ -132,27 +134,27 @@ def test_CS6_1_4_1_unreachable_model_falls_back_to_the_template():
         pytest.param(
             "The US Stocks allocation is forty percent and the Bonds allocation is sixty percent.",
             id="words-after-asset",
-            marks=pytest.mark.xfail(strict=True, reason="Word-form percentages escape the guardrail"),
+
         ),
         pytest.param(
             "This plan is weighted forty percent toward US Stocks and sixty percent toward Bonds.",
             id="words-before-asset",
-            marks=pytest.mark.xfail(strict=True, reason="Word-form percentages escape the guardrail"),
+
         ),
         pytest.param(
             "The portfolio has a two-fifths US Stocks share and a three-fifths Bonds share.",
             id="fractions",
-            marks=pytest.mark.xfail(strict=True, reason="Fractional shares escape the guardrail"),
+
         ),
         pytest.param(
             "For every one hundred dollars in this plan, forty go to US Stocks and sixty to Bonds.",
             id="per-hundred",
-            marks=pytest.mark.xfail(strict=True, reason="Ratios expressed in words escape the guardrail"),
+
         ),
         pytest.param(
             "US Stocks and Bonds receive 40 and 60 percent, respectively.",
             id="shared-unit",
-            marks=pytest.mark.xfail(strict=True, reason="A shared percent unit escapes the guardrail"),
+
         ),
     ],
 )

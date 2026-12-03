@@ -81,6 +81,8 @@ def provide_historical_market_data(
         return _unavailable("The historical CSV is unreadable or malformed; no observations are fabricated.")
 
     series, limitations = {}, []
+    if snapshot_id.startswith("synthetic-demo-"):
+        limitations.append("This exercise uses synthetic prices. Its sample results do not represent actual market performance.")
     if malformed_symbols:
         limitations.append(f"{malformed_symbols} historical row(s) have a missing symbol; those rows are not used.")
     for symbol in market_data_request.symbols:

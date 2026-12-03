@@ -28,7 +28,7 @@ This section records the actual provider and endpoint, as the SPEC.md Historical
   - Coverage: AAPL, AGG, BIL, BND, MSFT, TQQQ, VTI and VXUS, 1,254 trading days each (10,032 rows); no rows skipped.
   - SHA-256: `f9be21b4c819ac65415502f951d43bb4b76f42df78d0ff9229058319cf150e40`.
 - **Refreshing:** `python scripts/fetch_price_snapshot.py` (use `--years N` for a different window) writes a new CSV and points the manifest at it. Commit both files. Saved plans record the snapshot ID they were built from.
-- **Terms of use:** the data are used for this educational course project only. Check Yahoo's terms before using them for anything else.
+- **Terms of use:** [yfinance](https://github.com/ranaroussi/yfinance/blob/main/README.md) points to [Yahoo's own terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) for rights in downloaded prices and describes the Yahoo Finance API as personal-use. The team has not established permission to redistribute the existing CSV. The standard demo uses the independently seeded synthetic fixture. A historical replay requires an authorized local snapshot.
 
 ## Current implementation status
 

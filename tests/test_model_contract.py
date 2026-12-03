@@ -55,3 +55,41 @@ def test_each_model_internal_flow_has_source_and_receiver_operations():
     for flow in spec["x-model-flows"]:
         assert flow["schema"] in operations[flow["from"]]["outputs"].values()
         assert flow["schema"] in operations[flow["to"]]["inputs"].values()
+
+
+def test_uc1_http_success_and_error_payloads_match_published_contract(tmp_path, snapshot_directory, investor):
+    from fastapi.testclient import TestClient
+    from wealthpilot_service import Planner
+    from wealthpilot_service.api import create_app
+
+    spec = contract()
+    validator = Draft202012Validator(spec)
+    paths = spec["paths"]
+    session_path = "/api/sessions/{session_id}"
+
+    def check(response, path, verb, status):
+        assert response.status_code == status
+        schema = paths[path][verb]["responses"][str(status)]["content"]["application/json"]["schema"]
+        validator.evolve(schema={**spec, **schema}).validate(response.json())
+        return response.json()
+
+    planner = Planner(snapshot_directory=snapshot_directory, database_path=tmp_path / "contract.db")
+    with TestClient(create_app(planner)) as client:
+        check(client.get("/api/status"), "/api/status", "get", 200)
+        start = check(client.post("/api/sessions"), "/api/sessions", "post", 200)
+        session = f"/api/sessions/{start['session_id']}"
+        plan_path = session_path + "/plan"
+        save_path = session_path + "/plan-save-requests"
+        profile_path = session_path + "/investor-information"
+        check(client.post(f"{session}/investor-information", json={}), profile_path, "post", 422)
+        check(client.post(f"{session}/investor-information", json=investor), profile_path, "post", 200)
+        check(client.post("/api/sessions/missing/plan", json={"profile_interpretation_confirmed": True}),
+              plan_path, "post", 404)
+        check(client.post(f"{session}/plan", json={"profile_interpretation_confirmed": False}), plan_path, "post", 409)
+        plan = check(client.post(f"{session}/plan", json={"profile_interpretation_confirmed": True}),
+                     plan_path, "post", 200)
+        plan_id = plan["presented_plan"]["plan_id"]
+        check(client.post(f"{session}/plan-save-requests", json={"plan_id": plan_id, "action": "save"}),
+              save_path, "post", 200)
+        check(client.get("/api/saved-plans"), "/api/saved-plans", "get", 200)
+        check(client.get(f"/api/saved-plans/{plan_id}"), "/api/saved-plans/{plan_id}", "get", 200)

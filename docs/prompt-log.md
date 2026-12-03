@@ -92,3 +92,13 @@ Prompt: Remove model tracing from the product interface for the final demo and r
 Reviewed by: Yicheng Yang.
 Assistant assumptions: Internal F.x | C.x step tags stay in code and tests; docs/traceability.md carries the model-to-code trace.
 Disposition: Removed the trace panel, the API trace field and the console trace; added two interface tests (139 passed, 5 xfailed). Rules status set to "reviewed 2026-11-05, team sign-off 2026-11-26"; README, rules-rationale and requirements-flowdown updated.
+
+## 2026-12-03 — Chapter 13 integration evidence and build changes
+
+Built from: Lab Manual §13, Canvas rubric, review screenshots, main@e948771, SPEC.md, RA-01 and the existing traceability and interface records.
+
+Prompt: Complete WealthPilot's implementation and integration assignment, implement and test the high-risk model boundary, model the integration sequence and prepare the report.
+
+Assistant assumptions: Prefer a reproducible seeded dataset for the grader exercise. Keep the template as the pilot default under ADR-0002. Permit the configured local model to choose and reorder verified text. The component inference spike and this controlled test double exercise have different evidence scope.
+
+Disposition: Implemented the changes and ran controlled integration and unit tests. Innoslate INT.0 models the integration sequence. A new live browser/model verification and human review are pending. No reconstructed historical log entries.

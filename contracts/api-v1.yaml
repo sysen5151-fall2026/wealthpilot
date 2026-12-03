@@ -14,26 +14,61 @@ paths:
       operationId: status_api_status_get
       responses:
         '200':
-          description: Successful Response
+          description: System readiness
           content:
             application/json:
               schema:
-                additionalProperties: true
                 type: object
-                title: Response Status Api Status Get
+                required:
+                - scope_notice
+                - configuration_id
+                - rules_status
+                - market_data
+                - explanation
+                - learner_actions
+                properties:
+                  scope_notice: &id001
+                    type: string
+                  configuration_id: *id001
+                  rules_status: *id001
+                  market_data: &id002
+                    type: object
+                  explanation:
+                    type: object
+                    required:
+                    - mode
+                    - model
+                    properties:
+                      mode:
+                        enum:
+                        - template
+                        - language model
+                      model:
+                        type:
+                        - string
+                        - 'null'
+                  learner_actions: &id003
+                    type: array
+                    items: *id001
   /api/sessions:
     post:
       summary: Start Session
       operationId: start_session_api_sessions_post
       responses:
         '200':
-          description: Successful Response
+          description: Opened planning session
           content:
             application/json:
               schema:
-                additionalProperties: true
                 type: object
-                title: Response Start Session Api Sessions Post
+                required:
+                - session_id
+                - scope_notice
+                - requests_for_investor_input
+                properties:
+                  session_id: *id001
+                  scope_notice: *id001
+                  requests_for_investor_input: *id002
   /api/sessions/{session_id}/investor-information:
     post:
       summary: Submit Investor Information
@@ -53,16 +88,60 @@ paths:
               $ref: '#/components/schemas/InvestorInformation'
       responses:
         '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema: {}
-        '422':
-          description: Validation Error
+          description: Interpreted profile and assessed risk
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HTTPValidationError'
+                type: object
+                required:
+                - scope_notice
+                - risk_assessment
+                properties:
+                  scope_notice: *id001
+                  risk_assessment:
+                    type: object
+                    required:
+                    - risk_score
+                    - risk_category
+                    - max_one_year_loss
+                    - strongest_factors
+                    - factors
+                    - categories
+                    - rules_version
+                    properties:
+                      risk_score:
+                        type: integer
+                        minimum: 0
+                        maximum: 100
+                      risk_category: *id001
+                      max_one_year_loss:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                      rules_version: *id001
+                      strongest_factors:
+                        type: array
+                        items: *id002
+                      factors:
+                        type: array
+                        items: *id002
+                      categories:
+                        type: array
+                        items: *id002
+        '422':
+          description: Malformed request or invalid investor fields
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/InvestorInputErrors'
+                - $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
   /api/sessions/{session_id}/plan:
     post:
       summary: Build Plan
@@ -82,16 +161,63 @@ paths:
               $ref: '#/components/schemas/ProfileInterpretationConfirmation'
       responses:
         '200':
-          description: Successful Response
+          description: Presented or withheld
           content:
             application/json:
-              schema: {}
+              schema:
+                oneOf:
+                - type: object
+                  required:
+                  - status
+                  - scope_notice
+                  - presented_plan
+                  - screening
+                  properties:
+                    status:
+                      const: presented
+                    scope_notice: *id001
+                    presented_plan:
+                      $ref: '#/components/schemas/PresentedInvestmentPlan'
+                    screening:
+                      type: object
+                      required:
+                      - candidates
+                      - exclusions
+                      properties:
+                        candidates: *id003
+                        exclusions:
+                          type: array
+                          items: *id002
+                - type: object
+                  required:
+                  - status
+                  - scope_notice
+                  - reason
+                  - limitations
+                  properties:
+                    status:
+                      const: withheld
+                    scope_notice: *id001
+                    reason: *id001
+                    limitations: *id003
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+        '409':
+          description: Required preceding use-case step or confirmation is missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
   /api/sessions/{session_id}/plan-save-requests:
     post:
       summary: Request Plan Save
@@ -111,16 +237,62 @@ paths:
               $ref: '#/components/schemas/PlanSaveRequestBody'
       responses:
         '200':
-          description: Successful Response
+          description: Save outcome. Success requires matched write and read-back.
           content:
             application/json:
-              schema: {}
+              schema:
+                type: object
+                required:
+                - status
+                - detail
+                - scope_notice
+                - saved_plan
+                - confirmation
+                - simulated_portfolio_before
+                - simulated_portfolio_after
+                properties:
+                  status:
+                    enum:
+                    - saved
+                    - not_authorized
+                    - rejected
+                    - failed
+                  detail: *id001
+                  scope_notice: *id001
+                  saved_plan:
+                    anyOf:
+                    - $ref: '#/components/schemas/SavedInvestmentPlan'
+                    - type: 'null'
+                  confirmation:
+                    anyOf:
+                    - $ref: '#/components/schemas/SavedPlanConfirmation'
+                    - type: 'null'
+                  simulated_portfolio_before:
+                    type:
+                    - object
+                    - 'null'
+                  simulated_portfolio_after:
+                    type:
+                    - object
+                    - 'null'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+        '409':
+          description: Required preceding use-case step or confirmation is missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
   /api/saved-plans:
     get:
       summary: Saved Plans
@@ -135,13 +307,38 @@ paths:
           title: Limit
       responses:
         '200':
-          description: Successful Response
+          description: Saved plan records
           content:
             application/json:
               schema:
                 type: object
-                additionalProperties: true
-                title: Response Saved Plans Api Saved Plans Get
+                required:
+                - scope_notice
+                - saved_plans
+                properties:
+                  scope_notice: *id001
+                  saved_plans:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - plan_id
+                      - saved_at
+                      - risk_category
+                      - risk_score
+                      - target_allocation
+                      properties:
+                        plan_id: *id001
+                        saved_at: *id001
+                        risk_category:
+                          type:
+                          - string
+                          - 'null'
+                        risk_score:
+                          type:
+                          - integer
+                          - 'null'
+                        target_allocation: *id002
         '422':
           description: Validation Error
           content:
@@ -161,19 +358,30 @@ paths:
           title: Plan Id
       responses:
         '200':
-          description: Successful Response
+          description: Saved plan read-back
           content:
             application/json:
               schema:
                 type: object
-                additionalProperties: true
-                title: Response Saved Plan Api Saved Plans  Plan Id  Get
+                required:
+                - scope_notice
+                - saved_plan
+                properties:
+                  scope_notice: *id001
+                  saved_plan:
+                    $ref: '#/components/schemas/ReviewedPlanSnapshot'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
   /api/saved-plans/{plan_id}/what-if:
     post:
       summary: What If
@@ -203,6 +411,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
   /api/sessions/{session_id}/simulated-change-approvals:
     post:
       summary: Approve Change
@@ -232,6 +446,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+        '404':
+          description: Session or saved plan ID is unknown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
 components:
   schemas:
     ChangeApproval:
@@ -601,9 +821,7 @@ components:
           title: Learner Actions
           type: array
         content:
-          additionalProperties: true
-          title: Content
-          type: object
+          $ref: '#/components/schemas/ReviewedPlanSnapshot'
       required:
       - plan_id
       - display_text
@@ -742,9 +960,7 @@ components:
           title: Plan Id
           type: string
         content:
-          additionalProperties: true
-          title: Content
-          type: object
+          $ref: '#/components/schemas/ReviewedPlanSnapshot'
       required:
       - plan_id
       - content
@@ -768,8 +984,51 @@ components:
       - message
       title: SavedPlanConfirmation
       type: object
+    ErrorDetail:
+      type: object
+      required:
+      - detail
+      properties:
+        detail: *id001
+    InvestorInputErrors:
+      type: object
+      required:
+      - errors
+      properties:
+        errors: *id003
 servers:
 - url: http://127.0.0.1:8000
+x-language-model-boundary:
+  client: C.6.1 via investment_plan_management/language_model.py
+  endpoint: POST /v1/chat/completions on a configured loopback server
+  input: Authoritative plan facts and approved_output strings from SPEC.md
+  output:
+    type: object
+    required:
+    - summary
+    - allocation_rationale
+    - material_risks
+    - data_limitations
+    - scope_notice
+  units: Allocation and holding weights are fractions from 0 to 1; prose shows percent.
+    Risk score is points from 0 to 100.
+  timeout: 30 seconds by default, configured per request by WEALTHPILOT_LLM_TIMEOUT.
+  failure: Unavailable, malformed and unapproved results use the deterministic explanation.
+    The adapter retries HTTP 400 once without response_format and never follows redirects.
+  validation: The adapter parses the envelope and JSON object. F.6.1 checks the approved
+    sentences and required fields. F.6.2 presents the selected explanation with the
+    authoritative plan.
+  modelView: C.6 I-Squared, IF.6.1, and Integration Action INT.1
+x-units:
+  weights, target_allocation, max_one_year_loss: unitless fraction from 0 to 1
+  risk_score: points, 0 to 100
+  plan_metrics.annualized_return, annualized_volatility, worst_one_year_return: unitless
+    ratio
+  adjusted_close: USD per share for the configured US-listed instruments
+  income, savings, holding values and simulated amount fields: USD
+  monthly_contribution: USD per month
+  horizon_years: years
+  market dates: ISO 8601 YYYY-MM-DD
 x-model-operations:
 - functionId: F.6.1
   mechanismId: C.6.1

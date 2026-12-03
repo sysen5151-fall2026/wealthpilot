@@ -8,3 +8,5 @@ saved_plans/
 data/wealthpilot.db
 data/*.db-journal
 .pytest_cache/
+
+data/demo-prices/

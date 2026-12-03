@@ -21,6 +21,85 @@ def ref(name):
     return {"$ref": f"#/components/schemas/{name}"}
 
 
+def add_http_contract(contract, schemas):
+    """Document runtime response branches that FastAPI cannot infer from dict returns."""
+    text = {"type": "string"}
+    strings = {"type": "array", "items": text}
+    obj = {"type": "object"}
+    fraction = {"type": "number", "minimum": 0, "maximum": 1}
+    risk = {
+        "type": "object",
+        "required": ["risk_score", "risk_category", "max_one_year_loss", "strongest_factors",
+                     "factors", "categories", "rules_version"],
+        "properties": {
+            "risk_score": {"type": "integer", "minimum": 0, "maximum": 100},
+            "risk_category": text, "max_one_year_loss": fraction, "rules_version": text,
+            "strongest_factors": {"type": "array", "items": obj},
+            "factors": {"type": "array", "items": obj},
+            "categories": {"type": "array", "items": obj},
+        },
+    }
+
+    def shape(**properties):
+        return {"type": "object", "required": list(properties), "properties": properties}
+
+    def response(description, schema):
+        return {"description": description, "content": {"application/json": {"schema": schema}}}
+
+    schemas["ErrorDetail"] = shape(detail=text)
+    schemas["InvestorInputErrors"] = shape(errors=strings)
+    routes = contract["paths"]
+    session = "/api/sessions/{session_id}"
+    routes["/api/status"]["get"]["responses"]["200"] = response("System readiness", shape(
+        scope_notice=text, configuration_id=text, rules_status=text, market_data=obj,
+        explanation=shape(mode={"enum": ["template", "language model"]}, model={"type": ["string", "null"]}),
+        learner_actions=strings,
+    ))
+    routes["/api/sessions"]["post"]["responses"]["200"] = response("Opened planning session", shape(
+        session_id=text, scope_notice=text, requests_for_investor_input=obj,
+    ))
+    routes[session + "/investor-information"]["post"]["responses"]["200"] = response(
+        "Interpreted profile and assessed risk", shape(scope_notice=text, risk_assessment=risk)
+    )
+    routes[session + "/plan"]["post"]["responses"]["200"] = response("Presented or withheld", {
+        "oneOf": [
+            shape(status={"const": "presented"}, scope_notice=text,
+                  presented_plan=ref("PresentedInvestmentPlan"),
+                  screening=shape(candidates=strings, exclusions={"type": "array", "items": obj})),
+            shape(status={"const": "withheld"}, scope_notice=text, reason=text, limitations=strings),
+        ],
+    })
+    save = routes[session + "/plan-save-requests"]["post"]["responses"]
+    save["200"] = response("Save outcome. Success requires matched write and read-back.", shape(
+        status={"enum": ["saved", "not_authorized", "rejected", "failed"]}, detail=text, scope_notice=text,
+        saved_plan={"anyOf": [ref("SavedInvestmentPlan"), {"type": "null"}]},
+        confirmation={"anyOf": [ref("SavedPlanConfirmation"), {"type": "null"}]},
+        simulated_portfolio_before={"type": ["object", "null"]},
+        simulated_portfolio_after={"type": ["object", "null"]},
+    ))
+    routes["/api/saved-plans"]["get"]["responses"]["200"] = response(
+        "Saved plan records", shape(scope_notice=text, saved_plans={"type": "array", "items": shape(
+            plan_id=text, saved_at=text, risk_category={"type": ["string", "null"]},
+            risk_score={"type": ["integer", "null"]}, target_allocation=obj,
+        )})
+    )
+    routes["/api/saved-plans/{plan_id}"]["get"]["responses"]["200"] = response(
+        "Saved plan read-back", shape(scope_notice=text, saved_plan=ref("ReviewedPlanSnapshot"))
+    )
+    for path, operations in routes.items():
+        if "{session_id}" in path or "{plan_id}" in path:
+            for operation in operations.values():
+                operation["responses"]["404"] = response("Session or saved plan ID is unknown", ref("ErrorDetail"))
+    for route in ("/plan", "/plan-save-requests"):
+        routes[session + route]["post"]["responses"]["409"] = response(
+            "Required preceding use-case step or confirmation is missing", ref("ErrorDetail")
+        )
+    routes[session + "/investor-information"]["post"]["responses"]["422"] = response(
+        "Malformed request or invalid investor fields",
+        {"anyOf": [ref("InvestorInputErrors"), ref("HTTPValidationError")]},
+    )
+
+
 def build_contract():
     contract = create_app().openapi()
     contract["info"]["description"] = (
@@ -38,6 +117,33 @@ def build_contract():
         schema = TypeAdapter(getattr(io_types, name)).json_schema(ref_template="#/components/schemas/{model}")
         schemas.update(schema.pop("$defs", {}))
         schemas[name] = schema
+
+    schemas["PresentedInvestmentPlan"]["properties"]["content"] = ref("ReviewedPlanSnapshot")
+    schemas["SavedInvestmentPlan"]["properties"]["content"] = ref("ReviewedPlanSnapshot")
+    add_http_contract(contract, schemas)
+    contract["x-language-model-boundary"] = {
+        "client": "C.6.1 via investment_plan_management/language_model.py",
+        "endpoint": "POST /v1/chat/completions on a configured loopback server",
+        "input": "Authoritative plan facts and approved_output strings from SPEC.md",
+        "output": {"type": "object", "required": [
+            "summary", "allocation_rationale", "material_risks", "data_limitations", "scope_notice"
+        ]},
+        "units": "Allocation and holding weights are fractions from 0 to 1; prose shows percent. Risk score is points from 0 to 100.",
+        "timeout": "30 seconds by default, configured per request by WEALTHPILOT_LLM_TIMEOUT.",
+        "failure": "Unavailable, malformed and unapproved results use the deterministic explanation. The adapter retries HTTP 400 once without response_format and never follows redirects.",
+        "validation": "The adapter parses the envelope and JSON object. F.6.1 checks the approved sentences and required fields. F.6.2 presents the selected explanation with the authoritative plan.",
+        "modelView": "C.6 I-Squared, IF.6.1, and Integration Action INT.1",
+    }
+    contract["x-units"] = {
+        "weights, target_allocation, max_one_year_loss": "unitless fraction from 0 to 1",
+        "risk_score": "points, 0 to 100",
+        "plan_metrics.annualized_return, annualized_volatility, worst_one_year_return": "unitless ratio",
+        "adjusted_close": "USD per share for the configured US-listed instruments",
+        "income, savings, holding values and simulated amount fields": "USD",
+        "monthly_contribution": "USD per month",
+        "horizon_years": "years",
+        "market dates": "ISO 8601 YYYY-MM-DD",
+    }
 
     definitions = [
         ("F.6.1", "C.6.1", "investment_plan_management.explanation_engine.explain_investment_plan",
