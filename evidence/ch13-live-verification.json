@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-04",
+  "environment": "Apple Silicon macOS, Python 3.12.14, fresh pinned venv",
+  "runner": "llama.cpp 0.4.1-dev (391fac164), CPU only, 4 threads, 4096 context, loopback",
+  "model_artifact": "Meta Llama 3.2 3B Instruct GGUF Q4_K_M",
+  "model_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+  "configured_asgi_trial": {
+    "case": "configured",
+    "plan_ms": 15802.668,
+    "save_ms": 6.457,
+    "risk_score": 70,
+    "risk_category": "Moderately Aggressive",
+    "snapshot": "synthetic-demo-5151-v1",
+    "allocation": {
+      "US Stocks": 0.4643,
+      "International Stocks": 0.1857,
+      "Bonds": 0.3,
+      "Cash": 0.05
+    },
+    "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+    "explanation_note": ""
+  },
+  "browser_trial": {
+    "browser": "Chrome",
+    "confirmation_to_visible_seconds": 3.94,
+    "warm_model_prompt_cache": true,
+    "plan_id": "plan-baf0ab6919",
+    "configuration": "WP-RULES-0.2",
+    "price_snapshot": "synthetic-demo-5151-v1",
+    "risk_score": 70,
+    "risk_category": "Moderately Aggressive",
+    "total_simulated_usd": 30000.0,
+    "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+    "explicit_save_confirmation": true,
+    "reopened_from_saved_plans": true
+  }
+}

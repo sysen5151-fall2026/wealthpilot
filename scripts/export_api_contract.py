@@ -14,6 +14,7 @@ import yaml
 from pydantic import TypeAdapter
 
 from investment_plan_management import io_types
+from investment_plan_management.explanation_engine import RESPONSE_SCHEMA
 from wealthpilot_service.api import create_app
 
 
@@ -125,13 +126,12 @@ def build_contract():
         "client": "C.6.1 via investment_plan_management/language_model.py",
         "endpoint": "POST /v1/chat/completions on a configured loopback server",
         "input": "Authoritative plan facts and approved_output strings from SPEC.md",
-        "output": {"type": "object", "required": [
-            "summary", "allocation_rationale", "material_risks", "data_limitations", "scope_notice"
-        ]},
+        "output": RESPONSE_SCHEMA,
+        "selection": "All fields are zero-based indices into approved_output. F.6.1 retains every required sentence.",
         "units": "Allocation and holding weights are fractions from 0 to 1; prose shows percent. Risk score is points from 0 to 100.",
         "timeout": "30 seconds by default, configured per request by WEALTHPILOT_LLM_TIMEOUT.",
         "failure": "Unavailable, malformed and unapproved results use the deterministic explanation. The adapter retries HTTP 400 once without response_format and never follows redirects.",
-        "validation": "The adapter parses the envelope and JSON object. F.6.1 checks the approved sentences and required fields. F.6.2 presents the selected explanation with the authoritative plan.",
+        "validation": "The adapter parses the envelope and JSON object. F.6.1 rejects unknown fields and out-of-range selections and resolves trusted text locally. F.6.2 presents the selected explanation with the authoritative plan.",
         "modelView": "C.6 I-Squared, IF.6.1, and Integration Action INT.1",
     }
     contract["x-units"] = {

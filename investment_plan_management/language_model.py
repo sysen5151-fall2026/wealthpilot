@@ -7,6 +7,7 @@ environment names one:
     WEALTHPILOT_LLM_MODEL     model identifier as LM Studio shows it (required to enable)
     WEALTHPILOT_LLM_BASE_URL  default http://localhost:1234/v1
     WEALTHPILOT_LLM_TIMEOUT   seconds, default 30
+    WEALTHPILOT_LLM_RUNTIME   displayed runner name, defaults to LM Studio
 
 Without WEALTHPILOT_LLM_MODEL, F.6.1 uses its deterministic template. Every
 failure here raises LanguageModelError, and F.6.1 then falls back to the
@@ -22,7 +23,7 @@ from typing import Protocol
 
 DEFAULT_BASE_URL = "http://localhost:1234/v1"
 DEFAULT_TIMEOUT = 30.0
-MAX_TOKENS = 900
+MAX_TOKENS = 128
 
 
 class LanguageModelError(Exception):
@@ -43,11 +44,15 @@ class _NoRedirects(urllib.request.HTTPRedirectHandler):
 class LmStudioModel:
     """A model loaded in LM Studio, called through its OpenAI-compatible chat endpoint."""
 
-    def __init__(self, model: str, base_url: str = DEFAULT_BASE_URL, timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(
+        self, model: str, base_url: str = DEFAULT_BASE_URL, timeout: float = DEFAULT_TIMEOUT, *,
+        runtime: str = "LM Studio",
+    ) -> None:
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        self.name = f"{model} (LM Studio)"
+        self.name = f"{model} ({runtime})"
+        self.runtime = runtime
         self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirects())
 
     def complete_json(self, system: str, user: str, schema: dict) -> dict:
@@ -78,17 +83,17 @@ class LmStudioModel:
             reply = self._post(body)
         except urllib.error.HTTPError as error:
             if error.code != 400:
-                raise LanguageModelError(f"LM Studio answered HTTP {error.code}") from error
+                raise LanguageModelError(f"{self.runtime} answered HTTP {error.code}") from error
             # some models or server versions do not support structured output
             body.pop("response_format")
             try:
                 reply = self._post(body)
             except urllib.error.HTTPError as retry_error:
-                raise LanguageModelError(f"LM Studio answered HTTP {retry_error.code}") from retry_error
+                raise LanguageModelError(f"{self.runtime} answered HTTP {retry_error.code}") from retry_error
         try:
             text = reply["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as error:
-            raise LanguageModelError("LM Studio's reply has no message content") from error
+            raise LanguageModelError(f"{self.runtime}'s reply has no message content") from error
         return parse_json_object(text)
 
     def _post(self, body: dict) -> dict:
@@ -103,7 +108,7 @@ class LmStudioModel:
         except urllib.error.HTTPError:
             raise
         except (OSError, ValueError) as error:  # unreachable, timed out, or not JSON
-            raise LanguageModelError(f"LM Studio could not be used: {error}") from error
+            raise LanguageModelError(f"{self.runtime} could not be used: {error}") from error
 
 
 def parse_json_object(text) -> dict:
@@ -132,4 +137,7 @@ def language_model_from_environment(environ=None) -> LmStudioModel | None:
         timeout = float(environ.get("WEALTHPILOT_LLM_TIMEOUT", DEFAULT_TIMEOUT))
     except ValueError:
         timeout = DEFAULT_TIMEOUT
-    return LmStudioModel(model, environ.get("WEALTHPILOT_LLM_BASE_URL", DEFAULT_BASE_URL), timeout)
+    return LmStudioModel(
+        model, environ.get("WEALTHPILOT_LLM_BASE_URL", DEFAULT_BASE_URL), timeout,
+        runtime=environ.get("WEALTHPILOT_LLM_RUNTIME", "").strip() or "LM Studio",
+    )

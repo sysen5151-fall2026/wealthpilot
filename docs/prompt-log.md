@@ -102,3 +102,11 @@ Prompt: Complete WealthPilot's implementation and integration assignment, implem
 Assistant assumptions: Prefer a reproducible seeded dataset for the grader exercise. Keep the template as the pilot default under ADR-0002. Permit the configured local model to choose and reorder verified text. The component inference spike and this controlled test double exercise have different evidence scope.
 
 Disposition: Implemented the changes and ran controlled integration and unit tests. Innoslate INT.0 models the integration sequence. A new live browser/model verification and human review are pending. No reconstructed historical log entries.
+
+## 2026-12-04 — Chapter 13 live model and submission evidence
+
+Built from: Chapter 13 branch, published requirements, and the failed live full-text-echo trial.
+
+Prompt: Finish the outstanding Chapter 13 checks, push the code and submit the Word report.
+
+Disposition: Replaced free-form echoing with three validated selections from approved text. Verified the locked install and full suite. Ran the exact Llama model locally through llama.cpp as selected by the student. Chrome displayed the adopted explanation, and the simulated plan was saved and reopened. Course-pilot template default continues under ADR-0002.

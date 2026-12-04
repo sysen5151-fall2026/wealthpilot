@@ -150,7 +150,7 @@ This contract governs the language-model explanation layer. The language model e
 - Brokerage credentials, real orders, real fund transfers, and live-account execution are out of scope.
 
 ### Current implementation status
-F.6.1 builds the deterministic explanation and sends its approved text with the authoritative facts to a configured loopback model. The model chooses an approved summary and can reorder the complete approved rationale and risk sentences to emphasize what matters for that plan. Exact validation preserves every required sentence, data limitation, and scope notice. Unexpected fields, altered text, duplicated or dropped sentences, transport failures and malformed JSON all use the deterministic explanation. The pilot still starts in template mode unless a local model is explicitly enabled.
+F.6.1 builds the deterministic explanation and sends its approved text with the authoritative facts to a configured loopback model. The model selects an approved summary and the first rationale and risk sentences. WealthPilot retains every other required sentence, limitation and scope notice in its local rendering. Unexpected fields, invalid indices, transport failures and malformed JSON all use the deterministic explanation. The pilot still starts in template mode unless a local model is explicitly enabled.
 
 ### Input schema
 
@@ -176,9 +176,17 @@ F.6.1 builds the deterministic explanation and sends its approved text with the 
 }
 ```
 
-The request also includes `approved_output`. Its five keys match the output below, with a list of approved alternatives for `summary`.
+The request also includes `approved_output` with arrays named `summary`, `allocation_rationale` and `material_risks`.
 
-### Required output schema
+### Model service response
+
+```json
+{"summary_index": 0, "rationale_first": 0, "risk_first": 0}
+```
+
+All three fields are required zero-based indices into their respective approved arrays. The application rejects unknown keys, non-integers and out-of-range choices.
+
+### Required application output schema
 
 ```json
 {

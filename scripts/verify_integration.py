@@ -20,7 +20,7 @@ from wealthpilot_service import Planner
 from wealthpilot_service.api import create_app
 
 
-BAD_SUMMARIES = {
+UNAPPROVED_TEXT = {
     "reversed-percentages": "The plan uses 40% US Stocks and 60% Bonds.",
     "word-form-weights": "The plan uses forty percent stocks and sixty percent bonds.",
     "fractional-weights": "The plan uses two-fifths stocks and three-fifths bonds.",
@@ -29,6 +29,13 @@ BAD_SUMMARIES = {
     "wrong-risk": "Your classification is Conservative.",
     "unapproved-ticker": "TQQQ is part of the plan.",
     "trading-advice": "Buy AAPL and sell BND now.",
+}
+
+
+INVALID_INDICES = {
+    "wrong-summary-index": {"summary_index": 2},
+    "negative-rationale-index": {"rationale_first": -1},
+    "wrong-risk-index": {"risk_first": 100},
 }
 
 
@@ -43,11 +50,11 @@ class ControlledModel:
         self.calls += 1
         if self.scenario == "unavailable":
             raise LanguageModelError("controlled unavailability")
-        approved = json.loads(user)["approved_output"]
-        reply = {**approved, "summary": approved["summary"][1]}
-        if self.scenario in BAD_SUMMARIES:
-            reply["summary"] = BAD_SUMMARIES[self.scenario]
-        return reply
+        selection = {"summary_index": 1, "rationale_first": 0, "risk_first": 0}
+        if self.scenario in UNAPPROVED_TEXT:
+            selection["summary_index"] = UNAPPROVED_TEXT[self.scenario]
+        selection.update(INVALID_INDICES.get(self.scenario, {}))
+        return selection
 
 
 def exercise(client, investor):
@@ -95,7 +102,7 @@ def run(snapshot, use_configured_model):
     configured_model = language_model_from_environment() if use_configured_model else None
     if use_configured_model and configured_model is None:
         raise SystemExit("Set WEALTHPILOT_LLM_MODEL before requesting a configured-model run.")
-    cases = ["configured"] if use_configured_model else ["approved"] * 30 + list(BAD_SUMMARIES) + ["unavailable"]
+    cases = ["configured"] if use_configured_model else ["approved"] * 30 + list(UNAPPROVED_TEXT) + list(INVALID_INDICES) + ["unavailable"]
     with TemporaryDirectory() as directory:
         for index, scenario in enumerate(cases):
             model = configured_model if use_configured_model else ControlledModel(scenario)

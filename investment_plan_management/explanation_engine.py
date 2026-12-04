@@ -15,8 +15,8 @@ The two paths of the SPEC.md Model Response Contract:
   most, the constraints that changed the starting mix, the holdings in each
   asset class, the planning inputs, and what the historical sample shows.
 - A configured language model chooses an approved opening and an order for the
-  plan's verified rationale. The application validates every returned sentence
-  before rendering it and falls back to the deterministic template on failure.
+  plan's verified rationale. The application validates the selected indices
+  and resolves them to approved text, falling back on failure.
 """
 
 import json
@@ -29,17 +29,15 @@ from .io_types import (
 )
 from .language_model import LanguageModel, LanguageModelError
 
-RESPONSE_FIELDS = ("summary", "allocation_rationale", "material_risks", "data_limitations", "scope_notice")
+SELECTION_FIELDS = {
+    "summary_index": "summary",
+    "rationale_first": "allocation_rationale",
+    "risk_first": "material_risks",
+}
 RESPONSE_SCHEMA = {
     "type": "object",
-    "properties": {
-        "summary": {"type": "string"},
-        "allocation_rationale": {"type": "array", "items": {"type": "string"}},
-        "material_risks": {"type": "array", "items": {"type": "string"}},
-        "data_limitations": {"type": "array", "items": {"type": "string"}},
-        "scope_notice": {"type": "string"},
-    },
-    "required": list(RESPONSE_FIELDS),
+    "properties": {field: {"type": "integer"} for field in SELECTION_FIELDS},
+    "required": list(SELECTION_FIELDS),
     "additionalProperties": False,
 }
 
@@ -68,8 +66,6 @@ def explain_investment_plan(
                                       + template.summary),
         "allocation_rationale": template.allocation_rationale,
         "material_risks": template.material_risks,
-        "data_limitations": template.data_limitations,
-        "scope_notice": template.scope_notice,
     }
     facts["approved_output"] = approved
     try:
@@ -82,9 +78,9 @@ def explain_investment_plan(
     return InvestmentPlanExplanation(
         plan_id=plan.plan_id,
         rules_version=rules.version,
-        summary=response["summary"],
-        allocation_rationale=response["allocation_rationale"],
-        material_risks=response["material_risks"],
+        summary=approved["summary"][response["summary_index"]],
+        allocation_rationale=_prioritize(approved["allocation_rationale"], response["rationale_first"]),
+        material_risks=_prioritize(approved["material_risks"], response["risk_first"]),
         data_limitations=list(plan.data_limitations),
         scope_notice=rules.scope_notice,
         historical_evidence=template.historical_evidence,
@@ -260,30 +256,26 @@ def contract_input(
 
 
 def response_problem(response, approved: dict) -> str | None:
-    """Validate model output against the exact text generated for this plan."""
-    if not isinstance(response, dict) or set(response) != set(RESPONSE_FIELDS):
-        return "it does not match the approved response fields"
-    if response["summary"] not in approved["summary"]:
-        return "its summary is outside the approved plan text"
-    if response["scope_notice"] != approved["scope_notice"]:
-        return "its scope notice differs from the approved notice"
-    if response["data_limitations"] != approved["data_limitations"]:
-        return "its limitations differ from those of the approved plan"
-    for field in ("allocation_rationale", "material_risks"):
-        items = response[field]
-        if not isinstance(items, list) or any(not isinstance(item, str) for item in items):
-            return f"its {field} is not a list of sentences"
-        if sorted(items) != sorted(approved[field]):
-            return f"its {field} differs from the approved plan text"
+    """Return a rejection reason for an invalid selection."""
+    if not isinstance(response, dict) or set(response) != set(SELECTION_FIELDS):
+        return "it does not match the approved selection fields"
+    for field, choices in SELECTION_FIELDS.items():
+        index = response[field]
+        if type(index) is not int or not 0 <= index < len(approved[choices]):
+            return f"its {field} does not select an approved item"
     return None
 
 
+def _prioritize(sentences: list[str], first: int) -> list[str]:
+    return [sentences[first], *sentences[:first], *sentences[first + 1:]]
+
+
 SYSTEM_PROMPT = (
-    "Write one JSON object by using approved_output from the user message. "
-    "For summary, copy one of the supplied summary strings. For allocation_rationale "
-    "and material_risks, copy every string exactly once. Put the most important "
-    "item first in each list. Copy data_limitations and scope_notice exactly. "
-    "Use exactly those five field names. Do not add text, change any string, or omit any item."
+    "Choose which approved sentences to emphasize for this educational plan. "
+    "Read the three arrays in approved_output. Return a JSON object with exactly three integers. "
+    "summary_index selects one item from summary, rationale_first selects the first item "
+    "from allocation_rationale, and risk_first selects the first item from material_risks. "
+    "Each index starts at zero. Use zero if unsure. Return indices only, without any prose."
 )
 
 

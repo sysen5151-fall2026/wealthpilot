@@ -23,15 +23,8 @@ from investment_plan_management import (
 from investment_plan_management.explanation_engine import contract_input
 
 
-def good_response(plan) -> dict:
-    template = explain_investment_plan(plan, explanation_rules=RULES)
-    return {
-        "summary": template.summary,
-        "allocation_rationale": list(reversed(template.allocation_rationale)),
-        "material_risks": template.material_risks,
-        "data_limitations": template.data_limitations,
-        "scope_notice": template.scope_notice,
-    }
+def good_response() -> dict:
+    return {"summary_index": 0, "rationale_first": 1, "risk_first": 0}
 
 
 class FakeModel:
@@ -49,23 +42,26 @@ class FakeModel:
 
 def test_CS6_1_4_1_model_response_that_meets_the_contract_is_used():
     plan = make_recommendations()
-    model = FakeModel(good_response(plan))
+    model = FakeModel(good_response())
 
     explanation = explain_investment_plan(plan, explanation_rules=RULES, language_model=model)
 
     assert explanation.generated_by == "language model fake-model"
-    assert explanation.summary == good_response(plan)["summary"]
-    assert explanation.allocation_rationale == good_response(plan)["allocation_rationale"]
+    template = explain_investment_plan(plan, explanation_rules=RULES)
+    assert explanation.summary == template.summary
+    rationale = template.allocation_rationale
+    assert explanation.allocation_rationale == [rationale[1], rationale[0], *rationale[2:]]
+    assert explanation.material_risks == template.material_risks
     assert explanation.data_limitations == plan.data_limitations
     assert explanation.scope_notice == RULES.scope_notice
     _, facts, schema = model.calls[0]
     assert facts["risk_score"] == 55 and facts["identified_risks"] == plan.identified_risks
-    assert set(schema["required"]) == {"summary", "allocation_rationale", "material_risks", "data_limitations", "scope_notice"}
+    assert set(schema["required"]) == {"summary_index", "rationale_first", "risk_first"}
 
 
 def broken(field, value):
     def make(plan):
-        response = good_response(plan)
+        response = good_response()
         if value is KeyError:
             del response[field]
         else:
@@ -77,25 +73,29 @@ def broken(field, value):
 @pytest.mark.parametrize(
     "make_response",
     [
-        broken("summary", KeyError),
-        broken("summary", "   "),
-        broken("material_risks", []),
-        broken("allocation_rationale", "not a list"),
+        broken("summary_index", KeyError),
+        broken("summary_index", 2),
+        broken("rationale_first", -1),
+        broken("risk_first", 100),
+        broken("summary_index", True),
+        broken("summary_index", "   "),
+        broken("risk_first", []),
+        broken("rationale_first", "not a list"),
         broken("data_limitations", []),
         broken("scope_notice", "Just a plan."),
-        broken("summary", "This plan is guaranteed to grow."),
-        broken("summary", "Your risk score is 80, so the plan puts 60% in US Stocks."),
-        broken("summary", "This practice plan puts 40% in US Stocks and 60% in Bonds for a Moderate investor."),
-        broken("summary", "This plan puts 100% in US Stocks."),
-        broken("summary", "This is a Conservative plan."),
-        broken("summary", "The portfolio contains TQQQ."),
-        broken("summary", "Buy AAPL and sell BND now."),
-        broken("allocation_rationale", ["AAPL and MSFT each make up 40% of the plan, and BND makes up 30%."]),
-        broken("allocation_rationale", ["Put $5,000 into AAPL."]),
+        broken("summary_index", "This plan is guaranteed to grow."),
+        broken("summary_index", "Your risk score is 80, so the plan puts 60% in US Stocks."),
+        broken("summary_index", "This practice plan puts 40% in US Stocks and 60% in Bonds for a Moderate investor."),
+        broken("summary_index", "This plan puts 100% in US Stocks."),
+        broken("summary_index", "This is a Conservative plan."),
+        broken("summary_index", "The portfolio contains TQQQ."),
+        broken("summary_index", "Buy AAPL and sell BND now."),
+        broken("rationale_first", ["AAPL and MSFT each make up 40% of the plan, and BND makes up 30%."]),
+        broken("rationale_first", ["Put $5,000 into AAPL."]),
         lambda plan: ["not", "an", "object"],
     ],
     ids=[
-        "missing-summary", "empty-summary", "no-risk", "rationale-not-list", "dropped-limitation",
+        "missing-summary", "unknown-summary", "negative-rationale", "unknown-risk", "bool-index", "empty-summary", "no-risk", "rationale-not-list", "dropped-limitation",
         "wrong-scope-notice", "prohibited-phrase", "contradicts-score", "reversed-allocation",
         "wrong-full-allocation", "wrong-risk-category", "out-of-plan-ticker", "trade-instruction", "wrong-security-weight", "invented-amount", "not-an-object",
     ],
@@ -160,8 +160,8 @@ def test_CS6_1_4_1_unreachable_model_falls_back_to_the_template():
 )
 def test_RA_01_reversal_wording_uses_fallback(summary):
     plan = make_recommendations()
-    response = good_response(plan)
-    response["summary"] = summary
+    response = good_response()
+    response["summary_index"] = summary
 
     explanation = explain_investment_plan(plan, explanation_rules=RULES, language_model=FakeModel(response))
 
