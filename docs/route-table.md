@@ -1,5 +1,7 @@
 # UC.1 product routes and model responsibilities
 
+Use the [canonical Chapter 13 matrix](integration-traceability.md) for need-to-test traceability. This route table records entry points and the UC.1 steps that call them.
+
 The browser is a single-page interface served at `/`. Its four views are UI states, not separate server pages. HTTP paths below are implemented in `wealthpilot_service/api.py`. They serve UC.1; UC.2 through UC.5 are not implemented. F.6 is the proposed Milestone 2 demonstration function; confirm that it matches the classroom demonstration.
 
 | Product entry or visible action | Actual HTTP route | Use case step | Model responsibility | Requirement evidence |

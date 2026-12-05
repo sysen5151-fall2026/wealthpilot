@@ -7,7 +7,7 @@
 Writes data/prices/prices-<end date>.csv with the SPEC.md data-contract fields
 (symbol, date, adjusted_close) for every instrument in config/rules.json, and
 data/prices/manifest.json with the source, date range and SHA-256 fingerprint.
-Commit both files so the app runs offline and graders see the same data.
+Keep both files local. The course demo uses scripts/seed_demo_prices.py.
 WealthPilot itself never calls Yahoo Finance; it only reads the snapshot.
 """
 

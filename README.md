@@ -3,8 +3,8 @@
 **SYSEN 5151 Final Demo** · WealthPilot turns a novice investor’s goals and risk assessment into an explainable, simulated investment plan.
 
 - [Run the demo](#running-wealthpilot). The product shows only what the learner needs; model-to-code tracing is in the documents below, not in the interface.
-- [Requirements](SPEC.md) · [Model-to-code traceability](docs/traceability.md) · [Architecture decision](docs/adr/0002-explanation-deployment.md) · [Risk and verification](docs/risks.md).
-- [Automated verification](https://github.com/sysen5151-fall2026/wealthpilot/actions/runs/45239771975) on baseline 3acb8dc recorded 137 passed, five expected failures, and zero skipped.
+- [Requirements](SPEC.md) · [Canonical implementation traceability](docs/integration-traceability.md) · [Architecture decision](docs/adr/0002-explanation-deployment.md) · [Risk and verification](docs/risks.md).
+- [Chapter 13 grader runbook](docs/integration-demonstration.md) gives the reviewed checkout, exact llama.cpp setup and all reproduction commands. The checked-in result includes the real-model timing sample.
 
 ## Operational Concept
 
@@ -42,12 +42,7 @@ export WEALTHPILOT_SNAPSHOT_DIRECTORY="$PWD/data/demo-prices"
 ```
 
 The fixture represents simulated prices, with the same input interface as the
-historical feed. It works offline and leaves the checked-in price snapshot
-untouched. For a historical-data reproduction, use the existing
-`yahoo-2026-11-04` snapshot only where its use is authorized. The app reads its
-manifest and verifies the checksum. Do not refresh prices as part of the
-standard setup. Authorized local data refresh is a separate operation
-documented in [environment.md](docs/environment.md).
+historical feed. It works offline and is the default for grading. For authorized historical replay, point `WEALTHPILOT_SNAPSHOT_DIRECTORY` to a separate local snapshot. The app verifies its manifest checksum. See [environment.md](docs/environment.md) for the snapshot policy.
 
 ### 3. Run it
 
@@ -59,16 +54,9 @@ python app.py --no-save    # the same, but the investor never asks to save, so n
 
 In the browser, a learner goes through the four steps of UC.1: About you, Your answers, Your risk profile (confirm it), and Your plan (save it). The pages show only the learner's inputs, risk profile, plan and save result. The Planner still tags each step internally with the model function and asset (for example `F.6.3 | C.6.3`); that mapping is documented in `docs/traceability.md` and checked by the tests, and is not shown in the product.
 
-### 4. Optional: explanations from a local language model (LM Studio)
+### 4. Reproduce the verified real-model run
 
-By default the plan explanation comes from the approved template. To let a model loaded in LM Studio word it instead, start LM Studio's local server and name the model. The integration candidate is **Meta Llama 3.2 3B Instruct, GGUF Q4_K_M**. Record the exact ID shown in LM Studio and run the full browser exercise in [the integration demonstration](docs/integration-demonstration.md):
-
-```bash
-export WEALTHPILOT_LLM_MODEL="<model identifier shown in LM Studio>"
-python app.py --serve
-```
-
-The model can choose and prioritize approved plan text. The application verifies the full output against the deterministic plan before presentation. Otherwise the template is used and the plan says why. `WEALTHPILOT_LLM_BASE_URL` (default `http://localhost:1234/v1`) must use `localhost`, `127.0.0.1`, or `::1`. Model redirects are rejected. `WEALTHPILOT_LLM_TIMEOUT` sets the timeout in seconds (default 30).
+Use the [Chapter 13 grader runbook](docs/integration-demonstration.md) for the pinned GGUF download, SHA-256 check, exact llama.cpp launch, and browser verification. WealthPilot validates three integer selections against the current plan, assembles the approved text locally, and uses the deterministic template when a selection is invalid or the service is unavailable. The model endpoint accepts loopback hosts only. The course pilot defaults to the template.
 
 ### Tests
 
@@ -97,7 +85,7 @@ Tests use synthetic prices in temporary folders, never `data/prices/`.
 - `wealthpilot_service/`: C.0 orchestration (`pipeline.py`), HTTP interface (`api.py`) and local storage.
 - `frontend/`: the browser front end. `scripts/fetch_price_snapshot.py`: the one-time price download.
 - `tests/`: requirement-named tests; `.github/workflows/tests.yml` runs them.
-- `docs/traceability.md`: function to module, requirements and tests. `docs/walking-skeleton.md`: UC.1 step to code. `docs/prompt-log.md`: AI-assistance log.
+- `docs/integration-traceability.md`: canonical need-to-test matrix. `docs/traceability.md`: model flow inventory. `docs/walking-skeleton.md`: UC.1 step to code. `docs/prompt-log.md`: AI-assistance log.
 
 ## Earlier Task 2 artifacts
 

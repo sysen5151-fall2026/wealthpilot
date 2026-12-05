@@ -1,8 +1,8 @@
 """X.2 Market Data Provider boundary: Historical Market Data from the approved snapshot.
 
-The provider's data reaches WealthPilot as a versioned snapshot in data/prices/
-(see scripts/fetch_price_snapshot.py), so every run of an exercise uses the same
-evidence (SPEC "Replay and reproducibility"). Data enter planning only after the
+WealthPilot reads a versioned snapshot. The default demonstration uses
+the offline synthetic source in data/demo-prices/. An authorized local historical
+source can be selected with WEALTHPILOT_SNAPSHOT_DIRECTORY. Data enter planning only after the
 SPEC.md data contract is applied here (SR-09, 1.1.5); anything that fails is
 reported as a historical-data limitation instead of being used (SR-10).
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 from model_flows import HistoricalMarketData, MarketDataRequest, PriceSeries
 
 DEFAULT_SNAPSHOT_DIRECTORY = Path(
-    os.environ.get("WEALTHPILOT_SNAPSHOT_DIRECTORY", Path(__file__).resolve().parent.parent / "data" / "prices")
+    os.environ.get("WEALTHPILOT_SNAPSHOT_DIRECTORY", Path(__file__).resolve().parent.parent / "data" / "demo-prices")
 )
 MANIFEST_NAME = "manifest.json"
 
@@ -41,7 +41,7 @@ def provide_historical_market_data(
     if not manifest_path.exists():
         return _unavailable(
             "No historical price snapshot is installed, so the plan cannot be built. "
-            "Run scripts/fetch_price_snapshot.py once to create one."
+            "Run python scripts/seed_demo_prices.py for the course demo, or select an authorized local snapshot."
         )
     try:
         manifest = json.loads(manifest_path.read_text())

@@ -103,7 +103,7 @@ This contract governs historical market data admitted to WealthPilot planning an
 ### Boundary and source
 - Data are provided by **X.2 Market Data Provider**.
 - WealthPilot uses **historical** data for the educational simulator; real-time execution quotes are out of scope.
-- The application reads the fingerprinted Yahoo Finance snapshot documented below. Synthetic prices are used only by automated tests; no live trading data source is connected.
+- The application reads a fingerprinted, versioned snapshot. The public course demonstration uses a deterministic, clearly labelled synthetic snapshot. An authorized local historical snapshot may be selected by configuration.
 
 ### Required logical fields
 
@@ -206,8 +206,10 @@ All three fields are required zero-based indices into their respective approved 
 - `scope_notice` clearly identifies the output as educational and simulated.
 - The response must not claim that a real order was placed, funds were transferred, or a brokerage account was accessed.
 
-### Malformed or contradictory response
-If a response is missing a required field, cannot be parsed to the expected schema, or contradicts the authoritative planning output, WealthPilot rejects it and uses a deterministic explanation template generated from the approved planning result.
+### Well-formed wrong selections and residual risk
+An object with exactly the three integer fields is structurally valid. An index outside the corresponding list is semantically invalid. For example, `summary_index: 2` has the right type but two openings are indexed 0 and 1. F.6.1 rejects the entire reply and returns the deterministic explanation.
+
+A valid index can emphasize a less useful approved sentence, such as highlighting a cash-amount sentence instead of the risk rationale. Rendering preserves every approved rationale and risk sentence, the plan's weights, risk classification, symbols, disclosures and scope notice. The remaining risk is reduced teaching clarity or inappropriate emphasis. Malformed and unavailable responses also use the deterministic explanation.
 
 ### Local model assumption
 The course pilot uses the on-host deterministic template under [ADR-0002](docs/adr/0002-explanation-deployment.md). LM Studio remains an optional loopback runner. The tested local CPU model and hosted comparator inform the trade study. The input and response contracts below apply when optional inference is enabled.

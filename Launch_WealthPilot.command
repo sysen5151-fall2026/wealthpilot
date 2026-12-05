@@ -17,6 +17,9 @@ if [[ ! -x .venv/bin/python ]]; then
   "$task_python" -m venv .venv
 fi
 .venv/bin/python -m pip install -r requirements-dev.txt -c constraints-ci.txt
+if [[ -z "${WEALTHPILOT_SNAPSHOT_DIRECTORY:-}" && ! -f data/demo-prices/manifest.json ]]; then
+  .venv/bin/python scripts/seed_demo_prices.py
+fi
 echo ''
 echo 'WealthPilot: http://127.0.0.1:8000'
 echo 'Keep this Terminal window open during recording. Press Control-C to stop.'

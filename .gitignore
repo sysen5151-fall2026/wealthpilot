@@ -10,3 +10,4 @@ data/*.db-journal
 .pytest_cache/
 
 data/demo-prices/
+data/prices/

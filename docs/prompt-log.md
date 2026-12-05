@@ -110,3 +110,9 @@ Built from: Chapter 13 branch, published requirements, and the failed live full-
 Prompt: Finish the outstanding Chapter 13 checks, push the code and submit the Word report.
 
 Disposition: Replaced free-form echoing with three validated selections from approved text. Verified the locked install and full suite. Ran the exact Llama model locally through llama.cpp as selected by the student. Chrome displayed the adopted explanation, and the simulated plan was saved and reopened. Course-pilot template default continues under ADR-0002.
+
+## 2026-12-05 — Chapter 13 assessment revisions
+
+User requested a reproducible reviewed build, a real-model timing sample, explicit containment semantics, print-ready integration diagrams, complete requirement traces and current contribution attribution.
+
+The revisions documented the already tested llama.cpp runtime and verified GGUF digest, ran a five-profile benchmark and consolidated the need-to-test matrix. The current release uses seeded synthetic prices. Historical pricing files were removed from the release tree. Previous repository history remains available. Reviewer suggestions for this chapter were provided by Fangziyue Zhang, as confirmed by Yicheng Yang.

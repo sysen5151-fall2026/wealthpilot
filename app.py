@@ -4,7 +4,7 @@
     python app.py            UC.1 once in the terminal with the sample investor, who saves the plan
     python app.py --no-save  the same, but the investor never asks to save, so nothing is saved
 
-The plan needs the price snapshot in data/prices/ (scripts/fetch_price_snapshot.py).
+Seed the course demo with python scripts/seed_demo_prices.py before building a plan.
 Saved plans go to data/wealthpilot.db, or to the file named by WEALTHPILOT_DATABASE.
 """
 

@@ -114,6 +114,20 @@ def test_CS6_1_4_1_response_that_breaks_the_contract_falls_back_to_the_template(
     assert reviewed.target_allocation == plan.target_allocation
 
 
+def test_RA_01_in_range_but_unhelpful_priority_cannot_change_plan_facts():
+    plan = make_recommendations()
+    template = explain_investment_plan(plan, explanation_rules=RULES)
+    model_selection = {**good_response(), "rationale_first": len(template.allocation_rationale) - 1}
+    explanation = explain_investment_plan(plan, explanation_rules=RULES, language_model=FakeModel(model_selection))
+
+    assert explanation.generated_by == "language model fake-model"
+    assert explanation.allocation_rationale[0] == template.allocation_rationale[-1]
+    assert sorted(explanation.allocation_rationale) == sorted(template.allocation_rationale)
+    _, expected = present_investment_plan(plan, template, explanation_rules=RULES)
+    _, actual = present_investment_plan(plan, explanation, explanation_rules=RULES)
+    assert replace(actual, explanation=expected.explanation) == expected
+
+
 def test_CS6_1_4_1_unreachable_model_falls_back_to_the_template():
     plan = make_recommendations()
     model = FakeModel(error=LanguageModelError("connection refused"))

@@ -1,11 +1,74 @@
 # Run the Chapter 13 integration demonstration
 
-1. From a fresh checkout with Python 3.12, create the virtual environment, install `requirements-dev.txt` with `constraints-ci.txt`, and run `python scripts/seed_demo_prices.py`. The standard demonstration uses the 10,080 synthetic price observations in snapshot `synthetic-demo-5151-v1`, seeded offline. Set `WEALTHPILOT_SNAPSHOT_DIRECTORY="$PWD/data/demo-prices"` and choose a new local file with `WEALTHPILOT_DATABASE="$PWD/data/ch13-demo.db"`.
-2. On the same computer load **Meta Llama 3.2 3B Instruct, GGUF Q4_K_M** in LM Studio and enable its server at loopback `127.0.0.1:1234`. Use the exact model ID that the app shows as `WEALTHPILOT_LLM_MODEL`. A file already cached in the local Ollama model directory has SHA-256 `dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff`. A grader can use a compatible GGUF and record its hash and runtime version. Record the runtime version and identifier actually used. The same-host OpenAI-compatible transport uses the Chat Completions endpoint. Leave remote serving disabled. The December 4 verification used llama.cpp 0.4.1-dev (391fac164) on the CPU with this exact model artifact. For that runner, set `WEALTHPILOT_LLM_RUNTIME=llama.cpp`, `WEALTHPILOT_LLM_BASE_URL=http://127.0.0.1:18134/v1`, and the identifier `llama-3.2-3b-instruct-q4_k_m`. A 60-second timeout was used for the acceptance run.
-3. Run `python app.py --serve` and visit `http://127.0.0.1:8000`. In the exercise choose Retirement, 25 years, age 34, income $85,000, cash $25,000, monthly contribution $500 and early need Unlikely. Enter VTI with a simulated value of $5,000. For the questionnaire choose Hold and wait, A little, 20%, Balanced growth and Somewhat stable.
-4. Confirm profile and risk. The seeded exercise returns score 70, Moderately Aggressive, an educational plan totaling $30,000, and the synthetic-price disclosure. Compare model-server activity and the API `presented_plan.content.explanation.generated_by` with the browser's explanation. The API distinguishes an adopted response from a template fallback. Save explicitly and check that the saved plan matches the reviewed plan.
-5. Run `python scripts/verify_integration.py` to reproduce controlled model replies, including three schema-valid but out-of-range selections, eight unapproved text replies, and one unavailable reply. Under the same environment, `python scripts/verify_integration.py --configured-model` uses the actual configured adapter and fails unless an explanation is adopted. The verification script exercises ASGI and SQLite. Step 4 supplies the separate real-browser observation. The December 4 results are in `evidence/ch13-live-verification.json`.
+## Get the reviewed code and seed the demo
 
-Use `zsh Launch_WealthPilot.command` on macOS if a terminal-driven launcher is preferred. For the optional what-if and simulated-change routes, see the limited prototype coverage in `docs/traceability.md`.
+Use the commit cited in the submitted report if you need the exact graded revision. The Chapter 13 branch also contains the final integration work.
 
-References: [LM Studio structured outputs](https://lmstudio.ai/docs/developer/openai-compat/structured-output) and [Llama 3.2 model and license](https://ollama.com/library/llama3.2).
+```sh
+git clone --branch ch13-implementation-integration https://github.com/sysen5151-fall2026/wealthpilot.git
+cd wealthpilot
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt -c constraints-ci.txt
+python scripts/seed_demo_prices.py
+```
+
+The grader fixture is `synthetic-demo-5151-v1`, containing 10,080 synthetic observations from a fixed seed. The learner-facing plan identifies the fixture as synthetic. The grading workflow uses this dataset offline. See [environment.md](environment.md) for authorized local historical replay.
+
+## Start the same local model used in verification
+
+The measured configuration uses Meta Llama 3.2 3B Instruct, GGUF Q4_K_M, served by `llama-server` from the [Ollama v0.34.2 macOS release](https://github.com/ollama/ollama/releases/tag/v0.34.2). The observed `llama-server --version` was 0.4.1-dev, build 1, commit 391fac164. The [upstream source revision](https://github.com/ggml-org/llama.cpp/commit/391fac16460f15233a7740550d858ac96df3419d) is available for other platforms. Recheck performance on a different build or hardware.
+
+In Terminal A, from the repository root:
+
+```sh
+WP_MODEL_FILE="$PWD/data/demo-prices/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+WP_MODEL_HASH=dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+WP_LLAMA_SERVER=/Applications/Ollama.app/Contents/Resources/llama-server
+
+# Source: verified model layer in the public Ollama llama3.2:3b manifest.
+curl --fail --location \
+  "https://registry.ollama.ai/v2/library/llama3.2/blobs/sha256:$WP_MODEL_HASH" \
+  --output "$WP_MODEL_FILE"
+printf '%s  %s\n' "$WP_MODEL_HASH" "$WP_MODEL_FILE" | shasum -a 256 -c - &&
+  "$WP_LLAMA_SERVER" --version &&
+  "$WP_LLAMA_SERVER" -m "$WP_MODEL_FILE" --alias llama-3.2-3b-instruct-q4_k_m \
+    --host 127.0.0.1 --port 18134 --device none -ngl 0 --fit off \
+    -t 4 -c 4096 -np 1 --jinja --cors-origins http://127.0.0.1:18080
+```
+
+An existing copy of the exact GGUF may be used by setting `WP_MODEL_FILE` to that file and running the checksum and server commands. The model is governed by the [Llama 3.2 Community License](https://ollama.com/library/llama3.2). The repository does not store model weights.
+
+## Start the browser app and exercise UC.1
+
+In Terminal B, from the repository root:
+
+```sh
+source .venv/bin/activate
+curl --fail http://127.0.0.1:18134/v1/models
+export WEALTHPILOT_SNAPSHOT_DIRECTORY="$PWD/data/demo-prices"
+export WEALTHPILOT_DATABASE="$PWD/data/demo-prices/ch13-demo.db"
+export WEALTHPILOT_LLM_BASE_URL=http://127.0.0.1:18134/v1
+export WEALTHPILOT_LLM_MODEL=llama-3.2-3b-instruct-q4_k_m
+export WEALTHPILOT_LLM_RUNTIME=llama.cpp
+export WEALTHPILOT_LLM_TIMEOUT=60
+python app.py --serve --port 18080
+```
+
+1. Open http://127.0.0.1:18080. Choose Retirement, 25 years, age 34, income $85,000, cash $25,000, monthly contribution $500 and early need Unlikely. Enter VTI at $5,000. For the questionnaire choose Hold and wait, A little, 20%, Balanced growth and Somewhat stable.
+2. Confirm the profile. Expect risk score 70, Moderately Aggressive, a $30,000 simulated plan and the synthetic-price disclosure. The plan should show the Llama model as the explanation source. The API records the same value in `presented_plan.content.explanation.generated_by`.
+3. Click **Save this simulated plan** and reopen it from **Saved plans**. Compare the displayed explanation and weights. The saved record retains the reviewed plan and leaves the simulated portfolio unchanged.
+
+From a third terminal, run these independent checks:
+
+```sh
+source .venv/bin/activate
+python scripts/verify_integration.py
+python scripts/benchmark_integration.py --base-url http://127.0.0.1:18080 \
+  --warmups 5 --trials 30 --output data/demo-prices/local-model-timing.json
+python -m pytest -q -rs
+```
+
+The controlled exercise verifies rejection of three schema-valid out-of-range indices, eight prose replies and an unavailable reply. The [actual benchmark record](../evidence/ch13-real-model-benchmark.json) covers confirmation-to-plan via HTTP with the cache warmed and enabled. See the [recorded Chrome and API trials](../evidence/ch13-live-verification.json) for the separate live demonstration. The benchmark excludes browser rendering and does not replace a full performance qualification.
+
+The course pilot can still start in template mode. LM Studio is an optional compatible runner under ADR-0002. The verification above used llama.cpp.
