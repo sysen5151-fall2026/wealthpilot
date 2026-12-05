@@ -115,4 +115,6 @@ Disposition: Replaced free-form echoing with three validated selections from app
 
 User requested a reproducible reviewed build, a real-model timing sample, explicit containment semantics, print-ready integration diagrams, complete requirement traces and current contribution attribution.
 
-The revisions documented the already tested llama.cpp runtime and verified GGUF digest, ran a five-profile benchmark and consolidated the need-to-test matrix. The current release uses seeded synthetic prices. Historical pricing files were removed from the release tree. Previous repository history remains available. Reviewer suggestions for this chapter were provided by Fangziyue Zhang, as confirmed by Yicheng Yang.
+The revisions documented the already tested llama.cpp runtime and verified GGUF digest, ran a five-profile benchmark and consolidated the need-to-test matrix. The current release uses seeded synthetic prices. Historical pricing files were removed from the release tree. Previous repository history remains available. The revision checklist was supplied in the project chat. The identity of its author and any teammate review of that checklist are unverified.
+
+The Chapter 13 provenance entries still require the team’s firsthand account and review dates. The [technical evidence](integration-interface-evidence.md) and model selection audit are available for verification.

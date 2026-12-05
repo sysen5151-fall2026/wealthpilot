@@ -1,0 +1,23 @@
+{
+  "risk_score": 70,
+  "risk_category": "Moderately Aggressive",
+  "target_allocation": {
+    "US Stocks": 0.4643,
+    "International Stocks": 0.1857,
+    "Bonds": 0.3,
+    "Cash": 0.05
+  },
+  "data_snapshot_id": "synthetic-demo-5151-v1",
+  "date": "2026-12-05",
+  "client": "Chrome",
+  "plan_id": "plan-baf0ab6919",
+  "steps": [
+    "confirmed risk profile",
+    "generated with the real model",
+    "explicitly saved",
+    "reopened in Chrome",
+    "verified same saved plan through GET /api/saved-plans/{plan_id}"
+  ],
+  "source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+  "synthetic_inputs": true
+}

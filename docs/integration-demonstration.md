@@ -2,10 +2,10 @@
 
 ## Get the reviewed code and seed the demo
 
-Use the commit cited in the submitted report if you need the exact graded revision. The Chapter 13 branch also contains the final integration work.
+The default branch contains the Chapter 13 integration build. For a reproducible comparison, detach at the exact commit listed in the report. The Chapter 13 branch also carries that revision.
 
 ```sh
-git clone --branch ch13-implementation-integration https://github.com/sysen5151-fall2026/wealthpilot.git
+git clone https://github.com/sysen5151-fall2026/wealthpilot.git
 cd wealthpilot
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -18,6 +18,8 @@ The grader fixture is `synthetic-demo-5151-v1`, containing 10,080 synthetic obse
 ## Start the same local model used in verification
 
 The measured configuration uses Meta Llama 3.2 3B Instruct, GGUF Q4_K_M, served by `llama-server` from the [Ollama v0.34.2 macOS release](https://github.com/ollama/ollama/releases/tag/v0.34.2). The observed `llama-server --version` was 0.4.1-dev, build 1, commit 391fac164. The [upstream source revision](https://github.com/ggml-org/llama.cpp/commit/391fac16460f15233a7740550d858ac96df3419d) is available for other platforms. Recheck performance on a different build or hardware.
+
+Before opening Terminal A, download the official [Ollama-darwin.zip for v0.34.2](https://github.com/ollama/ollama/releases/download/v0.34.2/Ollama-darwin.zip). Verify the archive SHA-256 is `a0f49ba612d54c06ff54e4bd2050494838351a14d3cd4851362ae5c17571dc7b` with `shasum -a 256 Ollama-darwin.zip`, expand it, then set `WP_LLAMA_SERVER` below to the extracted app’s `Contents/Resources/llama-server`. The example path assumes the exact app is in /Applications. A separately extracted copy also works without overwriting a newer installation.
 
 In Terminal A, from the repository root:
 
@@ -69,6 +71,24 @@ python scripts/benchmark_integration.py --base-url http://127.0.0.1:18080 \
 python -m pytest -q -rs
 ```
 
-The controlled exercise verifies rejection of three schema-valid out-of-range indices, eight prose replies and an unavailable reply. The [actual benchmark record](../evidence/ch13-real-model-benchmark.json) covers confirmation-to-plan via HTTP with the cache warmed and enabled. See the [recorded Chrome and API trials](../evidence/ch13-live-verification.json) for the separate live demonstration. The benchmark excludes browser rendering and does not replace a full performance qualification.
+The controlled exercise exercises three integer but out-of-range selections, eight strings injected directly into the integer `summary_index` field, and one unavailable model. The eight strings exercise the same engine type check through a test double. HTTP JSON parsing, status errors, retry, redirect refusal and connection failure are covered separately by `tests/test_explanation_language_model.py` (`test_lm_studio_*`, `test_inference_with_a_nonlocal_endpoint_returns_the_template` and `test_local_model_redirect_is_not_followed`). The [actual benchmark record](../evidence/ch13-real-model-benchmark.json) covers confirmation-to-plan via HTTP with the cache warmed and enabled. See the [recorded Chrome and API trials](../evidence/ch13-live-verification.json) for the separate live demonstration. The benchmark excludes browser rendering and does not replace a full performance qualification.
 
 The course pilot can still start in template mode. LM Studio is an optional compatible runner under ADR-0002. The verification above used llama.cpp.
+
+## Inspect the model choices
+
+With the same llama-server running, use the environment values in Terminal B and run:
+
+```sh
+python scripts/audit_model_selections.py --output data/demo-prices/model-selection-audit.json
+```
+
+The [recorded selection audit](../evidence/ch13-model-selection-audit.json) uses the application’s ASGI test client and the actual loopback model adapter. It records only numeric selection fields, allocation, risk band and verification outcomes. It uses five synthetic profiles that vary risk answers and plan horizon, and repeats each profile six times after warm-up. The timed loopback HTTP benchmark is a separate, single-outcome latency sample. Neither exercise measures which wording a first-time investor finds most helpful.
+
+## Component sources and terms
+
+| Element | Version and source | Terms and evidence |
+| --- | --- | --- |
+| Runtime delivery | [Ollama v0.34.2](https://github.com/ollama/ollama/releases/tag/v0.34.2); [llama.cpp source](https://github.com/ggml-org/llama.cpp/tree/391fac16460f15233a7740550d858ac96df3419d) | MIT runtime software. The Ollama archive supplies the tested binary, and the Ollama registry supplies the verified GGUF bytes. Inference and application data stay on loopback. |
+| Model weights | Llama 3.2 3B Instruct, Q4_K_M; digest in the above steps | [Llama 3.2 Community License](https://ollama.com/library/llama3.2). The weights have separate terms from both runtime packages. |
+| API and data storage | Python 3.12; FastAPI 0.161.1; Uvicorn 0.53.0; Python SQLite binding | [PSF License](https://docs.python.org/3.12/license.html), [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE), [BSD-3-Clause](https://github.com/Kludex/uvicorn/blob/main/LICENSE.md), [SQLite public domain](https://sqlite.org/copyright.html), respectively. Versions for Python packages are pinned in `constraints-ci.txt`. |

@@ -1,0 +1,818 @@
+{
+  "scope": "Application TestClient ASGI, with actual model round trip over loopback. Warm-up ran once per profile before six measured passes. Normal prompt cache enabled. Report distinct plan and selection counts as observations only.",
+  "model": "llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+  "profile_count": 5,
+  "trial_count": 30,
+  "distinct_allocations": 5,
+  "model_adopted": 30,
+  "profiles": {
+    "conservative": {
+      "financial_profile": {
+        "age": 34,
+        "annual_income": 85000,
+        "investable_savings": 25000,
+        "monthly_contribution": 500,
+        "horizon_years": 5,
+        "goal": "retirement",
+        "liquidity_needs": "high"
+      },
+      "risk_questionnaire_responses": {
+        "drop_reaction": "sell_all",
+        "experience": "none",
+        "max_loss": "loss_5",
+        "objective": "preserve",
+        "income_stability": "unstable"
+      },
+      "current_holdings": [
+        {
+          "symbol": "VTI",
+          "value": 5000
+        }
+      ]
+    },
+    "cautious": {
+      "financial_profile": {
+        "age": 34,
+        "annual_income": 85000,
+        "investable_savings": 25000,
+        "monthly_contribution": 500,
+        "horizon_years": 10,
+        "goal": "retirement",
+        "liquidity_needs": "medium"
+      },
+      "risk_questionnaire_responses": {
+        "drop_reaction": "sell_some",
+        "experience": "a_little",
+        "max_loss": "loss_10",
+        "objective": "income",
+        "income_stability": "somewhat_unstable"
+      },
+      "current_holdings": [
+        {
+          "symbol": "VTI",
+          "value": 5000
+        }
+      ]
+    },
+    "baseline": {
+      "financial_profile": {
+        "age": 34,
+        "annual_income": 85000,
+        "investable_savings": 25000,
+        "monthly_contribution": 500,
+        "horizon_years": 25,
+        "goal": "retirement",
+        "liquidity_needs": "low"
+      },
+      "risk_questionnaire_responses": {
+        "drop_reaction": "hold",
+        "experience": "a_little",
+        "max_loss": "loss_20",
+        "objective": "balanced",
+        "income_stability": "somewhat_stable"
+      },
+      "current_holdings": [
+        {
+          "symbol": "VTI",
+          "value": 5000
+        }
+      ]
+    },
+    "growth": {
+      "financial_profile": {
+        "age": 34,
+        "annual_income": 85000,
+        "investable_savings": 25000,
+        "monthly_contribution": 500,
+        "horizon_years": 30,
+        "goal": "retirement",
+        "liquidity_needs": "low"
+      },
+      "risk_questionnaire_responses": {
+        "drop_reaction": "buy_more",
+        "experience": "a_lot",
+        "max_loss": "loss_30",
+        "objective": "growth",
+        "income_stability": "stable"
+      },
+      "current_holdings": [
+        {
+          "symbol": "VTI",
+          "value": 5000
+        }
+      ]
+    },
+    "short-horizon": {
+      "financial_profile": {
+        "age": 34,
+        "annual_income": 85000,
+        "investable_savings": 25000,
+        "monthly_contribution": 500,
+        "horizon_years": 8,
+        "goal": "retirement",
+        "liquidity_needs": "high"
+      },
+      "risk_questionnaire_responses": {
+        "drop_reaction": "hold",
+        "experience": "some",
+        "max_loss": "loss_20",
+        "objective": "balanced",
+        "income_stability": "stable"
+      },
+      "current_holdings": [
+        {
+          "symbol": "VTI",
+          "value": 5000
+        }
+      ]
+    }
+  },
+  "selection_counts": [
+    {
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "count": 26
+    },
+    {
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 1,
+        "risk_first": 0
+      },
+      "count": 2
+    },
+    {
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 2,
+        "risk_first": 0
+      },
+      "count": 2
+    }
+  ],
+  "observations": [
+    {
+      "trial": 1,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1326.955,
+      "save_ms": 3.808,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 2,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1298.274,
+      "save_ms": 3.735,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 3,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1286.528,
+      "save_ms": 4.997,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 4,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1232.307,
+      "save_ms": 3.668,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 5,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1329.202,
+      "save_ms": 4.06,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 6,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1203.468,
+      "save_ms": 3.816,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 7,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 1,
+        "risk_first": 0
+      },
+      "plan_ms": 1216.328,
+      "save_ms": 4.346,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 8,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1461.947,
+      "save_ms": 3.128,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 9,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1209.084,
+      "save_ms": 3.78,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 10,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1211.445,
+      "save_ms": 3.702,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 11,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1259.82,
+      "save_ms": 3.327,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 12,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 2,
+        "risk_first": 0
+      },
+      "plan_ms": 1590.632,
+      "save_ms": 3.982,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 13,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1304.807,
+      "save_ms": 3.497,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 14,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 3572.646,
+      "save_ms": 3.933,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 15,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1607.84,
+      "save_ms": 4.118,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 16,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 4831.45,
+      "save_ms": 6.438,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 17,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 1,
+        "risk_first": 0
+      },
+      "plan_ms": 1787.461,
+      "save_ms": 3.867,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 18,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1320.711,
+      "save_ms": 3.337,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 19,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 3011.369,
+      "save_ms": 8.67,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 20,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1628.76,
+      "save_ms": 4.169,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 21,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1304.903,
+      "save_ms": 3.497,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 22,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 2,
+        "risk_first": 0
+      },
+      "plan_ms": 1515.753,
+      "save_ms": 4.275,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 23,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1423.381,
+      "save_ms": 3.241,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 24,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1172.605,
+      "save_ms": 3.411,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 25,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1129.951,
+      "save_ms": 3.279,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 26,
+      "profile": "conservative",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1147.993,
+      "save_ms": 3.62,
+      "risk_score": 5,
+      "risk_category": "Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.075,
+        "International Stocks": 0.025,
+        "Bonds": 0.7,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 27,
+      "profile": "cautious",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1396.699,
+      "save_ms": 2.931,
+      "risk_score": 40,
+      "risk_category": "Moderately Conservative",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.2143,
+        "International Stocks": 0.0857,
+        "Bonds": 0.55,
+        "Cash": 0.15
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 28,
+      "profile": "baseline",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1328.852,
+      "save_ms": 3.153,
+      "risk_score": 70,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4643,
+        "International Stocks": 0.1857,
+        "Bonds": 0.3,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 29,
+      "profile": "growth",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1185.763,
+      "save_ms": 3.137,
+      "risk_score": 100,
+      "risk_category": "Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.6,
+        "International Stocks": 0.25,
+        "Bonds": 0.1,
+        "Cash": 0.05
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    },
+    {
+      "trial": 30,
+      "profile": "short-horizon",
+      "indices": {
+        "summary_index": 0,
+        "rationale_first": 0,
+        "risk_first": 0
+      },
+      "plan_ms": 1124.97,
+      "save_ms": 3.284,
+      "risk_score": 65,
+      "risk_category": "Moderately Aggressive",
+      "snapshot": "synthetic-demo-5151-v1",
+      "allocation": {
+        "US Stocks": 0.4211,
+        "International Stocks": 0.1684,
+        "Bonds": 0.2105,
+        "Cash": 0.2
+      },
+      "explanation_source": "language model llama-3.2-3b-instruct-q4_k_m (llama.cpp)",
+      "explanation_note": ""
+    }
+  ]
+}
