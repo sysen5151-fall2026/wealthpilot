@@ -60,6 +60,27 @@ def planned_profiles():
         yield name, investor
 
 
+def audit_loss_explanation(contents):
+    explanation = contents["explanation"]
+    metrics = contents.get("plan_metrics") or {}
+    worst = metrics.get("worst_one_year_return")
+    if worst is None:
+        return {"conflicts": []}
+    conflicts = []
+    legacy_patterns = (
+        r"the starting mix lost up to (\d+(?:\.\d+)?)% in one year",
+        r"the adjusted mix's worst one-year loss was (\d+(?:\.\d+)?)%",
+    )
+    rationale = [line for line in explanation["allocation_rationale"] if "one year" in line or "one-year" in line]
+    for line in rationale:
+        for pattern in legacy_patterns:
+            match = re.search(pattern, line)
+            if match and abs(float(match.group(1)) - abs(worst) * 100) > 0.55:
+                conflicts.append("benchmark loss and selected-security loss diverge without a basis label")
+    return {"selected_securities_return": worst, "allocation_rationale": rationale,
+            "historical_evidence": explanation["historical_evidence"], "conflicts": conflicts}
+
+
 def observe_trial(client, profile, trial, approved_risks):
     name, investor = profile
     result = {"trial": trial, "profile": name, "checks": {}}
@@ -87,16 +108,19 @@ def observe_trial(client, profile, trial, approved_risks):
         read_back = client.get(f"/api/saved-plans/{plan['plan_id']}").json()["saved_plan"]
         saved = (save["status"] == "saved" and save["confirmation"]["plan_id"] == plan["plan_id"]
                  and read_back == contents and save["simulated_portfolio_before"] == save["simulated_portfolio_after"])
+        loss_audit = audit_loss_explanation(contents)
         faithful = assessment_matches and risk_shown and bool(explanation["allocation_rationale"])
         result.update(
             explanation_source=source,
             fallback_reason=explanation["generation_note"],
             risk_category=risk["risk_category"],
+            loss_explanation_audit=loss_audit,
             checks={
                 "SR-03": risk_shown,
                 "1.4.6": faithful,
                 "FR.0": premature.status_code == 409 and body["status"] == "presented" and saved and snapshot_shown,
-                "CS6.1.4.1": faithful and source_consistent and explanation["summary"] in text,
+                "CS6.1.4.1": (faithful and source_consistent and explanation["summary"] in text
+                               and not loss_audit["conflicts"]),
                 "CS6.1.4.2": (abs(sum(contents["target_allocation"].values()) - 1) <= 1e-9
                                and explanation["summary"] in text and snapshot_shown and saved),
             },
@@ -121,12 +145,14 @@ def observed_arm(client, criteria, mode, transport):
     threshold = criteria["system_comparison_limit_ms"]
     p95 = quantiles(timed, n=100, method="inclusive")[94] if len(timed) >= 2 else None
     passed_ids = ["SR-03", "1.4.6", "FR.0", "CS6.1.4.1", "CS6.1.4.2"]
+    conflicts = sum(bool(row.get("loss_explanation_audit", {}).get("conflicts")) for row in rows)
     adopted = sum(row.get("explanation_source", "").startswith("language model ") for row in rows)
     fallback_count = sum(bool(row.get("fallback_reason")) for row in rows)
     return {
         "mode": mode, "transport": transport, "product_status": status, "trials": trials,
         "modeled_requirements_observed_pass": {key: proportion(sum(row["checks"].get(key, False) for row in rows), trials)
                                                for key in passed_ids},
+        "loss_basis_conflicts": conflicts,
         "measured_responses": len(timed), "min_ms": min(timed, default=None),
         "median_ms": round(median(timed), 3) if timed else None,
         "p95_ms": round(p95, 3) if p95 is not None else None, "max_ms": max(timed, default=None),
@@ -173,9 +199,11 @@ def simulate_loss_wording(criteria):
             decimals = len(amount.partition(".")[2])
             amount_and_sign = (amount == f"{abs(target) * 100:.{decimals}f}"
                                and sign == ("loss" if target < 0 else "gain"))
-            precision_conflict = reported_breach and float(amount) <= tolerance * 100
+            precision_conflict = (reported_breach and float(amount) <= tolerance * 100
+                                  and "before rounding" not in line)
         history_caveat = any("do not predict future results" in text for text in explanation.historical_evidence)
-        rows.append({"trial": trial + 1, "modeled_return": target, "computed_return": observed_worst,
+        group = ("just_beyond" if trial % 5 == 0 else "just_within" if trial % 5 == 1 else "other_synthetic")
+        rows.append({"trial": trial + 1, "scenario_group": group, "modeled_return": target, "computed_return": observed_worst,
                      "loss_limit": tolerance, "expected_breach": expected_breach, "reported_breach": reported_breach,
                      "numeric_and_conclusion_agree": (abs(target - observed_worst) < 1e-10 and amount_and_sign
                                                       and reported_breach == expected_breach and history_caveat),
@@ -187,7 +215,12 @@ def simulate_loss_wording(criteria):
         "losses": proportion(sum(row["modeled_return"] < 0 for row in rows), total),
         "true_breaches": proportion(sum(row["expected_breach"] for row in rows), total),
         "numeric_or_conclusion_mismatches": proportion(sum(not row["numeric_and_conclusion_agree"] for row in rows), total),
-        "printed_precision_conflicts": proportion(sum(row["printed_precision_conflict"] for row in rows), total),
+        "printed_precision_conflicts": sum(row["printed_precision_conflict"] for row in rows),
+        "scenario_groups": {
+            group: {"trials": sum(row["scenario_group"] == group for row in rows),
+                    "conflicts": sum(row["scenario_group"] == group and row["printed_precision_conflict"] for row in rows)}
+            for group in ("just_beyond", "just_within", "other_synthetic")
+        },
         "observations": rows,
     }
 
@@ -251,7 +284,8 @@ def main():
     rows = [row for row in faults["cases"] if row["case"] != "approved"]
     results = {
         "execution_started_utc": started, "environment": platform.platform(),
-        "product_commit": criteria["product_commit"],
+        "original_product_commit": criteria["product_commit"],
+        "exercised_checkout_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "criteria_commit": subprocess.check_output(["git", "log", "-1", "--format=%H", "--", str(CRITERIA)],
                                                    cwd=ROOT, text=True).strip(),
         "VT-01_VA-03": {"template": template, "language_model": model},
