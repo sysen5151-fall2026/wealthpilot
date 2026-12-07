@@ -60,13 +60,14 @@ def planned_profiles():
         yield name, investor
 
 
-def audit_loss_explanation(contents):
+def audit_loss_explanation(contents, loss_limit):
     explanation = contents["explanation"]
     metrics = contents.get("plan_metrics") or {}
     worst = metrics.get("worst_one_year_return")
     if worst is None:
         return {"conflicts": []}
     conflicts = []
+    decision_conflict = False
     legacy_patterns = (
         r"the starting mix lost up to (\d+(?:\.\d+)?)% in one year",
         r"the adjusted mix's worst one-year loss was (\d+(?:\.\d+)?)%",
@@ -77,8 +78,12 @@ def audit_loss_explanation(contents):
             match = re.search(pattern, line)
             if match and abs(float(match.group(1)) - abs(worst) * 100) > 0.55:
                 conflicts.append("benchmark loss and selected-security loss diverge without a basis label")
+                if "adjusted mix's" in line or "the mix was kept" in line:
+                    benchmark_breach = "That is still above your limit" in line or "the mix was kept" in line
+                    decision_conflict |= benchmark_breach != (worst < -loss_limit)
     return {"selected_securities_return": worst, "allocation_rationale": rationale,
-            "historical_evidence": explanation["historical_evidence"], "conflicts": conflicts}
+            "historical_evidence": explanation["historical_evidence"], "conflicts": conflicts,
+            "decision_conflict": decision_conflict}
 
 
 def observe_trial(client, profile, trial, approved_risks):
@@ -108,7 +113,7 @@ def observe_trial(client, profile, trial, approved_risks):
         read_back = client.get(f"/api/saved-plans/{plan['plan_id']}").json()["saved_plan"]
         saved = (save["status"] == "saved" and save["confirmation"]["plan_id"] == plan["plan_id"]
                  and read_back == contents and save["simulated_portfolio_before"] == save["simulated_portfolio_after"])
-        loss_audit = audit_loss_explanation(contents)
+        loss_audit = audit_loss_explanation(contents, risk["max_one_year_loss"])
         faithful = assessment_matches and risk_shown and bool(explanation["allocation_rationale"])
         result.update(
             explanation_source=source,
@@ -153,6 +158,7 @@ def observed_arm(client, criteria, mode, transport):
         "modeled_requirements_observed_pass": {key: proportion(sum(row["checks"].get(key, False) for row in rows), trials)
                                                for key in passed_ids},
         "loss_basis_conflicts": conflicts,
+        "opposite_loss_limit_decisions": sum(bool(row.get("loss_explanation_audit", {}).get("decision_conflict")) for row in rows),
         "measured_responses": len(timed), "min_ms": min(timed, default=None),
         "median_ms": round(median(timed), 3) if timed else None,
         "p95_ms": round(p95, 3) if p95 is not None else None, "max_ms": max(timed, default=None),
