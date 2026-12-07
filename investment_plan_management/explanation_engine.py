@@ -204,7 +204,9 @@ def _historical_evidence(plan: InvestmentRecommendationsAndWeights) -> list[str]
             limit = f"; you said you could accept a one-year loss of up to {plan.max_one_year_loss:.0%}"
             if worst < -plan.max_one_year_loss:
                 limit += ", so this plan went beyond your limit in that period"
-        lines.append(f"Its worst one-year result in that period was {result}{limit}.")
+                if f"{-worst:.1%}" == f"{plan.max_one_year_loss:.1%}":
+                    limit += " before rounding"
+        lines.append(f"For the selected securities, the worst one-year result in that period was {result}{limit}.")
     lines.append("These figures describe the historical sample only and do not predict future results.")
     return lines
 

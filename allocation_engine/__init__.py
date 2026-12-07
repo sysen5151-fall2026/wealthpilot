@@ -133,23 +133,24 @@ def _apply_loss_tolerance(weights, risk, data, classes, equity, defensive, rules
         moved, current = moved + amount, result
 
     found = (
-        f"In the historical sample the starting mix lost up to {-original:.0%} in one year, more than "
-        f"the {limit:.0%} you said you could accept"
+        f"Using benchmark funds for the asset classes, the starting mix lost up to {-original:.1%} in a historical year. "
+        f"The unrounded benchmark loss exceeded the {limit:.0%} you said you could accept."
     )
+    selected_basis = "The historical result below uses the securities selected for your plan."
     if not moved:
         adjustments.append(
-            f"{found}. Moving money from stocks to {defensive.lower()} would hardly have reduced that loss in this "
-            "sample, so the mix was kept and the risk is listed with the plan."
+            f"{found} Moving money from stocks to {defensive.lower()} would hardly have reduced that loss in this "
+            f"sample, so the allocation was kept. {selected_basis}"
         )
     else:
         most = ", the most the rules allow," if moved >= max_shift - 1e-9 else ""
         note = (
-            f"{found}, so {moved:.0%}{most} was moved from stocks to {defensive.lower()}; "
-            f"the adjusted mix's worst one-year loss was {-current:.0%}."
+            f"{found} The allocation moved {moved:.0%}{most} from stocks to {defensive.lower()}. "
+            f"With that allocation, the benchmark funds showed a worst one-year loss of {-current:.1%}."
         )
         if current < -limit:
-            note += " That is still above your limit, so the risk is listed with the plan."
-        adjustments.append(note)
+            note += " Before rounding, this benchmark loss was still above your limit."
+        adjustments.append(f"{note} {selected_basis}")
     if current < -limit:
         flags.append("loss_tolerance")
 

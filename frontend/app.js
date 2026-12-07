@@ -368,7 +368,7 @@
       <section class="save-panel" aria-labelledby="save-heading">
         <h2 id="save-heading">${esc(action)}</h2>
         <p class="scope-inline">${esc(state.plan.scope_notice)}</p>
-        <p>Saving keeps a copy of this plan so you can come back to it. It does not change your simulated cash or holdings, and nothing is saved unless you choose to.</p>
+        <p>Choose Save to keep a copy of the plan. Your simulated cash and holdings were recorded when you submitted your information. Saving the plan does not change them.</p>
         ${problem}
         <div class="actions">
           <button type="button" class="button button-primary" data-action="save"${state.busy ? " disabled" : ""}>${state.busy ? "Saving…" : esc(action)}</button>
