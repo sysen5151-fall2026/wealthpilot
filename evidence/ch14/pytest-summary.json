@@ -1,0 +1,19 @@
+{
+  "product_commit": "aaf38f1b787e3a14580c5da4eb3a049b44a092ae",
+  "command": "python -m pytest -q -rs",
+  "started_at": "2026-12-07T10:27:33.793599-05:00",
+  "tests": 153,
+  "errors": 6,
+  "failures": 0,
+  "skipped": 0,
+  "passed": 147,
+  "setup_error": "Local TCP bind to 127.0.0.1 was denied with PermissionError [Errno 1].",
+  "affected_cases": [
+    "test_lm_studio_reply_is_parsed_including_a_code_fence",
+    "test_lm_studio_without_structured_output_is_asked_again_without_it",
+    "test_lm_studio_failures_raise_language_model_error[server-error]",
+    "test_lm_studio_failures_raise_language_model_error[no-choices]",
+    "test_lm_studio_failures_raise_language_model_error[not-json]",
+    "test_local_model_redirect_is_not_followed"
+  ]
+}

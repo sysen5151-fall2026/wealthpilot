@@ -4,6 +4,7 @@
 
 - [Run the demo](#running-wealthpilot). The product shows only what the learner needs; model-to-code tracing is in the documents below, not in the interface.
 - [Requirements](SPEC.md) · [Canonical implementation traceability](docs/integration-traceability.md) · [Architecture decision](docs/adr/0002-explanation-deployment.md) · [Risk and verification](docs/risks.md).
+- [Chapter 14 handover](docs/ch14-handover.md) · [Verification evidence and reproduction](evidence/ch14/README.md).
 - [Chapter 13 grader runbook](docs/integration-demonstration.md) gives the reviewed checkout, exact llama.cpp setup and all reproduction commands. The checked-in result includes the real-model timing sample.
 
 ## Operational Concept
