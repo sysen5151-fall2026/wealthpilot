@@ -102,7 +102,7 @@ def run_investment_planning_session(
 
     if not save_requested:
         if echo:
-            print("\nNo save request was sent, so nothing was saved.")
+            print("\nNo save request was sent, so no plan copy was saved.")
         return SessionOutcome(presented, None, None)
     outcome = planner.request_save(session.session_id, plan_id=presented.plan_id, action=EXPLICIT_SAVE)
     if echo and outcome.saved_plan:

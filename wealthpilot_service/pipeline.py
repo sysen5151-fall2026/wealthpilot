@@ -298,7 +298,7 @@ class Planner:
         if payload is None:
             problem = plan_save_request_problem(session.snapshot, request)
             session.record("F.6.3 | C.6.3", "Validate Explicit Plan Save Request", f"no payload: {problem}")
-            session.record("F.6.4 | C.6.4", "Persist Reviewed Investment Plan", "not run, nothing is saved")
+            session.record("F.6.4 | C.6.4", "Persist Reviewed Investment Plan", "not run, no reviewed plan record is saved")
             session.record("F.6.5 | C.6.5", "Confirm Successful Plan Save", "not run, no confirmation is sent")
             return SaveOutcome("not_authorized", problem, None, None, before, self.portfolio_store.read(session.session_id))
         session.record("F.6.3 | C.6.3", "Validate Explicit Plan Save Request", "IO.6.2 Authorized Plan Save Payload")

@@ -145,7 +145,7 @@ def _apply_loss_tolerance(weights, risk, data, classes, equity, defensive, rules
     else:
         most = ", the most the rules allow," if moved >= max_shift - 1e-9 else ""
         note = (
-            f"{found} The allocation moved {moved:.0%}{most} from stocks to {defensive.lower()}. "
+            f"{found} In the benchmark test, {moved:.0%}{most} was moved from stocks to {defensive.lower()}. "
             f"With that allocation, the benchmark funds showed a worst one-year loss of {-current:.1%}."
         )
         if current < -limit:

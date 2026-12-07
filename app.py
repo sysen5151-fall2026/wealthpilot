@@ -2,7 +2,7 @@
 
     python app.py --serve    the browser app at http://127.0.0.1:8000 (UC.1 for a real investor)
     python app.py            UC.1 once in the terminal with the sample investor, who saves the plan
-    python app.py --no-save  the same, but the investor never asks to save, so nothing is saved
+    python app.py --no-save  the same, but the investor never asks to save, so no plan record is saved
 
 Seed the course demo with python scripts/seed_demo_prices.py before building a plan.
 Saved plans go to data/wealthpilot.db, or to the file named by WEALTHPILOT_DATABASE.
