@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import math
@@ -191,15 +192,49 @@ def simulate_loss_wording(criteria):
     }
 
 
+def compare_plan_presentation(snapshot_directory):
+    rows = []
+    with TemporaryDirectory() as scratch:
+        planner = Planner(snapshot_directory=snapshot_directory, database_path=Path(scratch) / "pilot.db")
+        for name, investor in planned_profiles():
+            session = planner.start_session()
+            planner.submit_investor_information(session.session_id, **investor)
+            plan = planner.build_plan(session.session_id, profile_interpretation_confirmed=True)
+            recommendations = plan.recommendations
+            presentation = plan.presented
+            reviewed = plan.snapshot
+            saved_before_confirmation = len(planner.saved_plans())
+            checks = {
+                "allocation": recommendations.target_allocation == reviewed.target_allocation
+                == presentation.content["target_allocation"],
+                "securities_and_weights": [asdict(item) for item in recommendations.recommendations]
+                == [asdict(item) for item in reviewed.recommendations] == presentation.content["recommendations"],
+                "plan_identity": recommendations.plan_id == reviewed.plan_id == presentation.plan_id
+                == presentation.content["plan_id"],
+                "unsaved": saved_before_confirmation == 0,
+            }
+            rows.append({"profile": name, "checks": checks, "pass": all(checks.values()),
+                         "saved_before_confirmation": saved_before_confirmation})
+    return {"case": "VT-03", "requirement": "1.2.3", "model_case_id": 327893,
+            "scope": "In-process F.5, F.6.2 and SQLite comparison before approval to save; browser UI excluded.",
+            "planned": 5, "pass_count": sum(row["pass"] for row in rows), "observations": rows}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=ROOT / "data/demo-prices")
     parser.add_argument("--template-url", help="Optional verified loopback template application")
     parser.add_argument("--language-model-url", help="Optional verified loopback language-model application")
+    parser.add_argument("--presentation-only", action="store_true", help="Run the separately baselined VT-03 comparison")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     criteria = json.loads(CRITERIA.read_text())
     started = datetime.now(timezone.utc).isoformat()
+    if args.presentation_only:
+        result = compare_plan_presentation(args.snapshot)
+        result.update(execution_started_utc=started, product_commit=criteria["product_commit"])
+        args.output.write_text(json.dumps(result, indent=2) + "\n")
+        return
     if args.template_url:
         with httpx2.Client(base_url=args.template_url, timeout=90, trust_env=False) as client:
             template = observed_arm(client, criteria, "template", "loopback HTTP")

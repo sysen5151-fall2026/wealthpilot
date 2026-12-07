@@ -1,9 +1,10 @@
 # Chapter 14 verification evidence
 
-The product under review is `aaf38f1b787e3a14580c5da4eb3a049b44a092ae`. The local criteria were fixed in `e138ab3` before the December 7 activities. Confirm the eight proposed requirement entities and traced need relationships in the native Innoslate model. The formal VCRM, final project checks and as-built views are open.
+The product under review is `aaf38f1b787e3a14580c5da4eb3a049b44a092ae`. The local criteria were fixed in `e138ab3` before the December 7 activities. The native [Chapter 14 verification requirements](https://cloud.innoslate.com/cornell/p/813/documents/327895) document holds the selected eight, and [TS-14](https://cloud.innoslate.com/cornell/p/813/test-center/327894) contains six new cases and the earlier RA-T1. FR.0 was a candidate in the original Git criteria. The model uses 1.2.3 for the direct N-08 functional trace and prospectively defined VT-03 before running it. Retain the original run unchanged.
 
 - `criteria.json` contains the pre-run criteria and methods. Its phrase “unsupported rationale factors” in VA-01 refers to explaining two rationale factors without facilitator prompting, as specified in SPEC.md and the pilot protocol.
 - `verification.json` contains observations and summaries for the template, fault and simulation activities. The review records the 100-trial live-model arm as unexecuted. Earlier real-model results retain their Chapter 13 scope.
+- `VT-03.json` records five passed F.5-to-F.6.2 template comparisons with no saved-plan records before authorization. Reproduce with `python scripts/verify_ch14.py --presentation-only --output VT-03-local.json`.
 - `pytest-summary.json` records the 153 collected cases and the environmental setup errors from the rerun.
 
 ## Reproduce the executable evidence

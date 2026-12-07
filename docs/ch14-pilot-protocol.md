@@ -10,9 +10,11 @@ After the exercise, ask these questions without providing examples or prompts.
 
 1. In your own words, what two things about the profile or answers influenced this plan? How did each affect it?
 2. In your own words, what is one material risk shown for this plan? What might happen because of it?
-3. Which parts of the displayed plan helped you form those answers?
+3. What risk category did the application give you?
+4. What does the proposed allocation show about how the plan is divided?
+5. What is the main reason for the investment recommendations?
 
-The two questions on factors and risk score N-02. Use the three exact modeled comprehension tasks to score NFR-02 after confirming their wording in Innoslate. The third interview question above captures useful qualitative observations and is not yet an approved model task.
+Questions 1 and 2 score N-02 independently. Questions 3 through 5 implement the three comprehension tasks confirmed in the NFR-02 model on December 7. Score NFR-02 as passed for a participant only when all three are correct without assistance.
 
 ## Single participant record
 
