@@ -72,7 +72,17 @@ def audit_loss_explanation(contents, loss_limit):
         r"the starting mix lost up to (\d+(?:\.\d+)?)% in one year",
         r"the adjusted mix's worst one-year loss was (\d+(?:\.\d+)?)%",
     )
-    rationale = [line for line in explanation["allocation_rationale"] if "one year" in line or "one-year" in line]
+    rationale = [line for line in explanation["allocation_rationale"]
+                 if "one year" in line or "one-year" in line or "benchmark funds" in line]
+    historical_line = next((line for line in explanation["historical_evidence"]
+                            if "worst one-year result" in line), "")
+    selected_result = f"{abs(worst):.1%} {'loss' if worst < 0 else 'gain'}"
+    if selected_result not in historical_line or ("went beyond your limit" in historical_line) != (worst < -loss_limit):
+        conflicts.append("selected-security loss or limit conclusion disagrees with the plan metrics")
+    for line in rationale:
+        if "benchmark funds" in line and ("securities selected for your plan" not in line
+                                         or not historical_line.startswith("For the selected securities,")):
+            conflicts.append("benchmark and selected-security results lack distinct basis labels")
     for line in rationale:
         for pattern in legacy_patterns:
             match = re.search(pattern, line)

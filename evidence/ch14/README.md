@@ -28,6 +28,10 @@ python scripts/verify_ch14.py \
 
 Record transport, Python version, actual model hash and runtime, warm-up count, cache settings, hardware, elapsed times and fallback observations. The endpoint comparison excludes browser rendering. Run any separate workflow and workload required by NFR-01 and record the full boundary before deciding its status. The [novice pilot protocol](../../docs/ch14-pilot-protocol.md) records how to gather the separate human evidence.
 
-## Open non-conformance
+## Baseline findings and corrected template retest
 
 NC-14-01 affects the displayed comparison near an entered loss limit. Trial 1 showed a 5.0% displayed loss against a 5% limit and stated that the limit had been exceeded. The underlying computed loss was 5.0128%. The criterion of zero contradictory displays failed, with 40 conflicts in 200 deliberately enriched paths. Preserve that evidence. A corrective release should disambiguate rounded boundary comparisons, repeat the same seeded analysis and document the disposition against the original criterion.
+
+NC-14-02 is the separate loss-basis defect. F.3 measured class benchmark funds and F.5 measured the securities in the final plan. The original screen described the benchmark's 19% and the final plan's 21.5% as if they were one estimate. The unmodified product failed the stricter review in 60 of 100 template cases. Forty cases had opposite apparent limit conclusions and another 20 used unclear bases but agreed on the conclusion. The correction labels both bases and uses selected holdings for the displayed plan risk. The corrected template retest found zero basis conflicts in 100 requests. Review evidence is in `review-baseline.json` and `review-retest.json`.
+
+NC-14-01 is a forced boundary outcome. Before the correction, all 40 paths intentionally placed just beyond the limit displayed conflicting rounded wording. The 40 just within and 120 other paths had zero such conflicts. The same groups had zero conflicts after the correction. These counts do not estimate a portfolio or user-session probability. Both non-conformances retain their original failed status for the original product. Closure beyond the corrected ASGI exercise requires the separate browser/model qualification.
