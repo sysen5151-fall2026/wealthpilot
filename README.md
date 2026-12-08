@@ -88,7 +88,7 @@ The [integration runbook](docs/integration-demonstration.md) has the exact model
 
 On Windows, use `.venv\Scripts\python -m pytest -q`. All 153 tests should pass in under a minute. They use temporary folders and leave your saved plans alone.
 
-[GitHub Actions](https://github.com/sysen5151-fall2026/wealthpilot/actions) runs the tests on every push.
+[GitHub Actions](https://github.com/sysen5151-fall2026/wealthpilot/actions) runs the tests on every push. For every pull request and every change to `main`, it also repeats the setup above on new macOS, Windows and Linux machines.
 
 ## If something goes wrong
 
