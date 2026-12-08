@@ -1,6 +1,6 @@
 # WealthPilot handover
 
-The handover covers the UC.1 course pilot. The reviewer reports that the template setup commands ran on a clean Linux machine. The corrected explanation was then checked in process on macOS. Use the Chapter 14 correction when repeating the handover. The application supports one local operator and fictitious learner data.
+The handover covers the UC.1 course pilot. Claude, the AI assistant, ran the template setup commands on a clean Linux machine on 7 December 2026. The corrected explanation was then checked in process on macOS. The `main` branch includes the Chapter 14 correction. The application supports one local operator and fictitious learner data.
 
 ## Install and start
 
@@ -10,7 +10,6 @@ The handover covers the UC.1 course pilot. The reviewer reports that the templat
 ```sh
 git clone https://github.com/sysen5151-fall2026/wealthpilot.git
 cd wealthpilot
-git switch ch14-verification-validation-transition
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt -c constraints-ci.txt

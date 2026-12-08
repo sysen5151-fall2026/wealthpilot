@@ -22,7 +22,7 @@ if [[ -z "${WEALTHPILOT_SNAPSHOT_DIRECTORY:-}" && ! -f data/demo-prices/manifest
 fi
 echo ''
 echo 'WealthPilot: http://127.0.0.1:8000'
-echo 'Keep this Terminal window open during recording. Press Control-C to stop.'
+echo 'Keep this Terminal window open while you use WealthPilot. Press Control-C to stop.'
 echo 'If the browser opens before the server is ready, refresh once.'
 echo 'If port 8000 is occupied, stop the previous WealthPilot server first.'
 (sleep 2; open 'http://127.0.0.1:8000') &
