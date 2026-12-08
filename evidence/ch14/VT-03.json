@@ -1,0 +1,67 @@
+{
+  "case": "VT-03",
+  "requirement": "1.2.3",
+  "model_case_id": 327893,
+  "scope": "In-process F.5, F.6.2 and SQLite comparison before approval to save; browser UI excluded.",
+  "planned": 5,
+  "pass_count": 5,
+  "observations": [
+    {
+      "profile": "conservative",
+      "checks": {
+        "allocation": true,
+        "securities_and_weights": true,
+        "plan_identity": true,
+        "unsaved": true
+      },
+      "pass": true,
+      "saved_before_confirmation": 0
+    },
+    {
+      "profile": "cautious",
+      "checks": {
+        "allocation": true,
+        "securities_and_weights": true,
+        "plan_identity": true,
+        "unsaved": true
+      },
+      "pass": true,
+      "saved_before_confirmation": 0
+    },
+    {
+      "profile": "baseline",
+      "checks": {
+        "allocation": true,
+        "securities_and_weights": true,
+        "plan_identity": true,
+        "unsaved": true
+      },
+      "pass": true,
+      "saved_before_confirmation": 0
+    },
+    {
+      "profile": "growth",
+      "checks": {
+        "allocation": true,
+        "securities_and_weights": true,
+        "plan_identity": true,
+        "unsaved": true
+      },
+      "pass": true,
+      "saved_before_confirmation": 0
+    },
+    {
+      "profile": "short-horizon",
+      "checks": {
+        "allocation": true,
+        "securities_and_weights": true,
+        "plan_identity": true,
+        "unsaved": true
+      },
+      "pass": true,
+      "saved_before_confirmation": 0
+    }
+  ],
+  "execution_started_utc": "2026-12-07T15:46:29.028177+00:00",
+  "product_commit": "aaf38f1b787e3a14580c5da4eb3a049b44a092ae"
+}

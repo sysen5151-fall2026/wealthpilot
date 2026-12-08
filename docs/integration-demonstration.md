@@ -2,7 +2,7 @@
 
 ## Get the reviewed code and seed the demo
 
-The default branch contains the Chapter 13 integration build. For a reproducible comparison, detach at the exact commit listed in the report. The Chapter 13 branch also carries that revision.
+The `main` branch contains the final build: the Chapter 13 integration and the Chapter 14 correction to the loss wording. To compare with the Chapter 13 results exactly, check out the commit listed in that report.
 
 ```sh
 git clone https://github.com/sysen5151-fall2026/wealthpilot.git

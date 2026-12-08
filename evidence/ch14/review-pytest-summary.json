@@ -1,0 +1,15 @@
+{
+  "tests": 153,
+  "passes": 147,
+  "test_assertion_failures": 0,
+  "blocked_loopback_setup": 6,
+  "source": "Assistant sandbox execution. The six setup errors are local TCP permission denials.",
+  "cases": [
+    "test_lm_studio_reply_is_parsed_including_a_code_fence",
+    "test_lm_studio_without_structured_output_is_asked_again_without_it",
+    "test_lm_studio_failures_raise_language_model_error[server-error]",
+    "test_lm_studio_failures_raise_language_model_error[no-choices]",
+    "test_lm_studio_failures_raise_language_model_error[not-json]",
+    "test_local_model_redirect_is_not_followed"
+  ]
+}

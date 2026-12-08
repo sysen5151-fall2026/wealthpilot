@@ -128,7 +128,8 @@ def _identify_risks(shares, recommendations, target, metrics, rules) -> list[str
     cash_share = sum(s for c, s in shares.items() if c in rules["cash_classes"])
     if cash_share >= rules["cash_inflation_flag_weight"]:
         risks.append("inflation")
-    risks += target.planning_flags
+    # F.3 loss tolerance describes benchmark funds. The plan risk must use the selected holdings.
+    risks.extend(flag for flag in target.planning_flags if flag != "loss_tolerance")
     worst = metrics.worst_one_year_return if metrics else None
     if worst is not None and worst < -target.risk_assessment.max_one_year_loss:
         risks.append("loss_tolerance")
